@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH -J togl-sym-post
 #SBATCH -p shortq
-#SBATCH --time 03:00:00
+#SBATCH --time 06:00:00
 #SBATCH --cpus-per-task 4
 #SBATCH --mem 32G
 #SBATCH -o logs/togl_sym_post_%j.out

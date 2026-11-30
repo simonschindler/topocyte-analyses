@@ -12,5 +12,5 @@
 set -euo pipefail
 cd /nobackup/lab_rendeiro/users/sschindler/agent/work/gtex-liver-topo-gnn/topocyte-analyses/gtex-liver-topo-gnn
 .venv/bin/python togl_render.py
-TOGL_SYM=0 .venv/bin/python togl_fm_render.py | tail -n 1
-TOGL_SYM=1 .venv/bin/python togl_fm_render.py | tail -n 1
+TOGL_SYM=0 .venv/bin/python togl_fm_render.py
+TOGL_SYM=1 .venv/bin/python togl_fm_render.py
