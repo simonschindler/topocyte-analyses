@@ -360,10 +360,10 @@ def run_metadata(meta: dict, prefix: str) -> dict:
     if not known:
         hours = None
     else:
-        hours = f"{sum(known) / 3600:.2f} h over {len(known)} runs" + (
-            f" ({n_miss} runs {NOT_RECORDED})" if n_miss else "")
+        hours = f"{sum(known) / 3600:.2f} h over {len(known)} run{'' if len(known) == 1 else 's'}" + (
+            f" ({n_miss} run{'' if n_miss == 1 else 's'} {NOT_RECORDED})" if n_miss else "")
     return {"job_ids": jobs or None,
-            "hardware": ", ".join(f"{k}: {n} runs" for k, n in hw.items()),
+            "hardware": ", ".join(f"{k}: {n} run{'' if n == 1 else 's'}" for k, n in hw.items()),
             "hours": hours}
 
 

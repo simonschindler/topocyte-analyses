@@ -243,10 +243,10 @@ analysed):</strong></p>
 (2026-11-27).</strong> The prompt does not define "clear majority", "far less often" or "monotone"; these readings
 are the agent's and are reported as such.</p>
 {_tbl(["Criterion", "Reading fixed before the tests"], readings)}
-<p>Two settings differ from the prompt's literal text, both decided by Simon on the development set before any test:
-the field is the stromal <em>+ immune</em> fraction rather than the stromal fraction (section 2), and test 4 uses
-IAAFT surrogates (same power spectrum and same value distribution) rather than plain phase randomisation, which is
-reported alongside. Phase 1b reused these criteria unchanged (<code>phase1b_config.py</code>).</p>
+<p>Two settings differ from the prompt's literal text, both decided by Simon before any test: the field is the
+stromal <em>+ immune</em> fraction rather than the stromal fraction, chosen in the viewer on the development set
+(section 2); and, as a method decision taken before any group result, test 4 uses IAAFT surrogates (same power
+spectrum and same value distribution) rather than plain phase randomisation, which is reported alongside. Phase 1b reused these criteria unchanged (<code>phase1b_config.py</code>).</p>
 """
 
 
@@ -688,6 +688,17 @@ there; compare slides in cohort scaling.</p>
 """
 
 
+def _below_list(N, base, src_key) -> str:
+    """The baselines (orientation-free AUROC) above the value at R1B + src_key, best first, each tagged."""
+    v = N.value(R1B + src_key)
+    free = N.value(base + "test1.baselines") or {}
+    above = sorted(((k, max(x, 1 - x)) for k, x in free.items() if max(x, 1 - x) > v), key=lambda t: -t[1])
+    if not above:
+        return "no baseline"
+    items = [f"{BASELINE_LABEL.get(k, k)} ({N(base + f'test1.baselines.{k}', '{:.2f}')})" for k, _ in above]
+    return "these baselines: " + _join(items)
+
+
 # --- 6. Phase 1b --------------------------------------------------------------------------------------------------
 
 def phase1b(ctx) -> str:
@@ -774,10 +785,9 @@ not corrected for the earlier attempt. Plan: <code>phase1b_plan.md</code>; setti
     f"(AUROC {N(R + 'rank.test1.primary.auroc', '{:.2f}')}).",
     "The unsmoothed tile field is rough, so total persistence mostly sums small loops. Shuffled tiles produce more of "
     "them (test 3), IAAFT surrogates fewer, for controls as well as nodular slides (test 4).",
-    f"Exploratory: smoothing by 2 tiles raises the raw AUROC to {N(R + 'raw.test7.sigma2.primary', '{:.2f}')} "
-    f"(secondary {N(R + 'raw.test7.sigma2.secondary', '{:.2f}')}), still below the composition vector "
-    f"({N(R + 'raw.test1.baselines.composition_vector_cv', '{:.2f}')}) and neighbourhood baselines; it would not "
-    "pass test 1 either.",
+    f"Pre-specified sensitivity (test 7, not part of the go/no-go): smoothing by 2 tiles raises the raw AUROC to "
+    f"{N(R + 'raw.test7.sigma2.primary', '{:.2f}')} (secondary {N(R + 'raw.test7.sigma2.secondary', '{:.2f}')}), "
+    f"still below {_below_list(N, R + 'raw.', 'raw.test7.sigma2.secondary')}; it would not pass test 1 either.",
     "Conclusion: neither the cell-derived field (Phase 1) nor this collagen-sensitive VLM field yields a ring structure "
     "that tells nodular cirrhosis apart beyond composition.",
 ])}
@@ -845,6 +855,58 @@ def _installed() -> str:
     return "\n".join(f"{n}=={v}" for n, v in dists)
 
 
+_LOG_RE = r"^{step}_(\d+)(?:_\d+)?\.out$"
+
+
+def _log_jobs(root: Path, steps: list[str]) -> dict:
+    """Slurm job IDs per step, read from the log file names logs/<step>_<jobid>[_<task>].out (the sbatch -o
+    patterns); "not recorded" when no log of that step exists."""
+    names = [p.name for p in (Path(root) / "logs").glob("*.out")]
+    out = {}
+    for step in steps:
+        rx = re.compile(_LOG_RE.format(step=re.escape(step)))
+        ids = sorted({m.group(1) for n in names if (m := rx.match(n))}, key=int)
+        out[step] = ", ".join(ids) if ids else parts.NOT_RECORDED
+    return out
+
+
+def _sbatch_hw(root: Path, steps: list[str]) -> dict:
+    """Partition, CPUs and memory per step from the #SBATCH lines of <step>.sbatch."""
+    out = {}
+    for step in steps:
+        f = Path(root) / f"{step}.sbatch"
+        if not f.exists():
+            out[step] = parts.NOT_RECORDED
+            continue
+        t = f.read_text()
+        get = lambda pat: (m.group(1) if (m := re.search(pat, t, re.M)) else "?")  # noqa: E731
+        out[step] = (f"CPU, partition {get(r'^#SBATCH\s+-p\s+(\S+)')}, {get(r'^#SBATCH\s+--cpus-per-task\s+(\S+)')} "
+                     f"CPUs, {get(r'^#SBATCH\s+--mem\s+(\S+)')} per task")
+    return out
+
+
+P1_STEPS = ["phase1_threshold", "phase1_stats", "phase1_nulls", "phase1_alpha", "phase1_tests", "phase1_dual"]
+P1B_STEPS = ["phase1b_dev", "phase1b_stats", "phase1b_nulls", "phase1b_tests"]
+DISP_STEPS = ["phase1_display", "phase1_display_refs"]
+UPSTREAM = [
+    "Upstream steps, run before the above; their outputs are pinned by the SHA-256 values below: groups.py "
+    "(phase1_groups.csv, phase1_ordinal.csv), dev_set.py (dev_set.csv), sbatch scar_fields.sbatch (candidate fields "
+    "for the viewer) and sbatch sigma_sweep.sbatch (out/sigma_sweep/, the bandwidth choice).",
+]
+ORDER_NOTE = ("Order reconstructed from the inputs each step reads; the run order itself was not recorded. Job IDs "
+              "below come from the log file names in logs/. A step with more than one job ID was rerun (Phase 1b "
+              "stats and tests after the duality fix); the files in out/ are from the last run.")
+
+
+def _run_meta(meta, prefix) -> dict:
+    """run_metadata.json's entry for a phase, which is the W&B logging job, labelled as such."""
+    rm = parts.run_metadata(meta, prefix)
+    return {"W&B logging job (run_metadata.json)": (f"{', '.join(rm['job_ids'])} (hardware {rm['hardware']}; "
+                                                    "it logged the aggregates, it is not a compute step)")
+            if rm["job_ids"] else None,
+            "hours": rm["hours"]}
+
+
 def reproduce(ctx) -> str:
     N = _N(ctx)
     root, st, meta = ctx["root"], ctx["stamp"], ctx["meta"]
@@ -857,6 +919,7 @@ def reproduce(ctx) -> str:
         "commit": code_note,
         "settings": config_values(root / "phase1_config.py"),
         "commands": [
+            ORDER_NOTE, *UPSTREAM,
             "cd gtex-liver-topo-gnn  (all sbatch files cd there and use .venv/bin/python)",
             "sbatch phase1_threshold.sbatch   # phase1_run.py threshold -> out/phase1/morphometry_threshold.json",
             "sbatch phase1_stats.sbatch       # array 0-29: phase1_run.py stats TASK 30 -> out/phase1/stats, classes",
@@ -869,7 +932,9 @@ def reproduce(ctx) -> str:
         "seeds": [N.value(C1 + "SEED")],
         "splits_sha256": splits,
         "label_sha256": labels,
-        **parts.run_metadata(meta, "phase1/"),
+        "job_ids": _log_jobs(root, P1_STEPS),
+        "hardware": _sbatch_hw(root, P1_STEPS),
+        **_run_meta(meta, "phase1/"),
         "wandb_group": _wandb_group(root / "phase1_wandb.py"),
         "outputs": ["out/phase1/results.json", "out/phase1/stats/", "out/phase1/classes/", "out/phase1/nulls/",
                     "out/phase1/alpha/", "out/phase1/dual/", "out/phase1/morphometry_threshold.json"],
@@ -878,6 +943,7 @@ def reproduce(ctx) -> str:
         "commit": code_note,
         "settings": config_values(root / "phase1b_config.py"),
         "commands": [
+            ORDER_NOTE,
             "cd gtex-liver-topo-gnn",
             "sbatch phase1b_dev.sbatch    # phase1b.py dev -> out/phase1b/dev_choice.json",
             "sbatch phase1b_stats.sbatch  # array 0-19: phase1b.py stats TASK 20",
@@ -888,19 +954,22 @@ def reproduce(ctx) -> str:
         "seeds": [N.value(C1 + "SEED")],
         "splits_sha256": splits,
         "label_sha256": labels,
-        **parts.run_metadata(meta, "phase1b/"),
+        "job_ids": _log_jobs(root, P1B_STEPS),
+        "hardware": _sbatch_hw(root, P1B_STEPS),
+        **_run_meta(meta, "phase1b/"),
         "wandb_group": _wandb_group(root / "phase1b_wandb.py"),
         "outputs": ["out/phase1b/results.json", "out/phase1b/dev_choice.json", "out/phase1b/stats/",
                     "out/phase1b/classes/", "out/phase1b/nulls/"],
     }
     disp = {
-        "commit": f"{commit} (built after the Phase 1 run, display only)",
+        "commit": code_note + "; the layers were computed after the Phase 1 run, for display only",
         "settings": {"PRIMARY_FIELD": N.value(C1 + "PRIMARY_FIELD"), "BIN_UM": N.value(C1 + "BIN_UM"),
                      "SIGMA_UM": N.value(C1 + "SIGMA_UM")},
         "commands": ["sbatch phase1_display.sbatch       # array 0-19: phase1_display.py run TASK 20",
                      "sbatch phase1_display_refs.sbatch  # phase1_display.py refs: cohort refs, display_check.csv, "
                      "viewer_slides.csv"],
-        "seeds": None, "splits_sha256": None, "label_sha256": None, "job_ids": None, "hardware": "cpu",
+        "seeds": None, "splits_sha256": None, "label_sha256": None,
+        "job_ids": _log_jobs(root, DISP_STEPS), "hardware": _sbatch_hw(root, DISP_STEPS),
         "hours": None, "wandb_group": None,
         "outputs": ["out/phase1/viewer/<slide>/{fields.json, stromal_immune_frac.png, h1_region_pers.png}",
                     "out/phase1/viewer/ref/", "out/phase1/display_check.csv", "out/phase1/viewer_slides.csv"],
@@ -925,8 +994,8 @@ pinned in <code>requirements.txt</code>; the alpha-filtration baseline imports t
     f"Cells: <code>/nobackup/lab_rendeiro/projects/topocyte/topocyte_data/gtex_tissues/liver/gtex_liver_cells.h5ad</code> "
     f"({N(CELLS + 'count()', '{:d}')} slides with cells).",
     "H&amp;E: <code>/nobackup/lab_rendeiro/projects/histopath/data/gtex/svs</code>.",
-    "Phase 1b tile scores: <code>histopath/processed/histopathology/datasets_pq_h5ad/&lt;slide&gt;/"
-    "omiclip_tiles_text_similarity.h5ad</code>.",
+    "Phase 1b tile scores: <code>/nobackup/lab_rendeiro/projects/histopath/processed/histopathology/"
+    "datasets_pq_h5ad/&lt;slide&gt;/omiclip_tiles_text_similarity.h5ad</code>.",
     f"Cohort and review: <code>liver_cohort_review.csv</code> ({N(COHORT + 'count()', '{:d}')} slides), "
     "<code>review/liver_cohort_review_reviewed.csv</code>.",
 ])}
