@@ -14,6 +14,7 @@ from pathlib import Path
 
 import h5py
 import numpy as np
+import pandas as pd
 import pytest
 
 import serve
@@ -727,3 +728,124 @@ def test_neighbour_tables_are_built_one_at_a_time_across_slides_layers_and_tissu
     )
     assert (transform.calls, nearest.calls) == (4, 2)
     assert transform.most == nearest.most == 1
+
+
+def test_review_shows_only_the_queue_in_its_order_with_its_draft_labels(tmp_path):
+    cohort = serve.Cohort(None, write_tissue(tmp_path, "Liver")["folder"])
+    review = tmp_path / "review.csv"
+    pd.DataFrame({
+        "review_order": ["2", "", "1", "3"],
+        "review_group": ["B_flagged", "", "A_stage4_non_cardiac", "B_flagged"],
+        "Tissue Sample ID": ["GTEX-AAAA-0126", "GTEX-BBBB-0226", "GTEX-CCCC-0326", "GTEX-DDDD-0426"],
+        "fibrosis_stage_draft": ["3_early_cirrhosis", "0_no_fibrosis_reported", "4_cirrhosis", "4_cirrhosis"],
+        "cirrhosis_subtype_draft": ["early", "", "nodular_stated", "cardiac"],
+    }).to_csv(review, index=False)
+    missing = cohort.restrict_to_review(review)
+    assert missing == ["GTEX-DDDD-0426"]  # in the queue, but no cells in the object
+    slides = cohort.meta()["slides"]
+    assert [s["slide_id"] for s in slides] == ["GTEX-CCCC-0326", "GTEX-AAAA-0126"]
+    assert slides[0]["review_order"] == 1 and slides[0]["review_of"] == 3
+    assert slides[0]["fibrosis_stage_draft"] == "4_cirrhosis" and slides[0]["cirrhosis_subtype_draft"] == "nodular_stated"
+    assert "GTEX-BBBB-0226" not in cohort.by_id
+    assert cohort.cells("GTEX-AAAA-0126")["xy"].shape == (60, 2)  # the rows still point at the slide's own cells
+
+
+def post(server: ThreadingHTTPServer, path: str, body: bytes) -> tuple[int, bytes]:
+    url = f"http://127.0.0.1:{server.server_address[1]}{path}"
+    request = urllib.request.Request(url, data=body, method="POST", headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return response.status, response.read()
+    except urllib.error.HTTPError as err:
+        with err:
+            return err.code, err.read()
+
+
+def test_the_review_form_saves_only_with_the_token_and_never_writes_the_table(tmp_path):
+    import review_store
+
+    written = write_tissue(tmp_path / "tissues", "Liver")
+    table = tmp_path / "cohort.csv"
+    columns = ["review_order", "review_group", "Tissue Sample ID", "fibrosis_stage_draft", "cirrhosis_subtype_draft",
+               *review_store.CHOICES, review_store.DATE]
+    with open(table, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=columns, restval="")
+        w.writeheader()
+        w.writerow({"review_order": "1", "Tissue Sample ID": "GTEX-BBBB-0226"})
+        w.writerow({"review_order": "", "Tissue Sample ID": "GTEX-AAAA-0126"})
+    before = table.read_bytes()
+    library = serve.Library(None, written["folder"])
+    cohort = library.get(library.default, warm=False)
+    cohort.restrict_to_review(table)
+    store = review_store.ReviewStore(table, tmp_path / "review", ["GTEX-BBBB-0226"])
+    server = ThreadingHTTPServer(("127.0.0.1", 0), serve.make_handler(library, store, "secret"))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        answer = json.dumps({"fibrosis_stage_reviewed": "4", "architecture_reviewed": "nodular"}).encode()
+        assert post(server, "/api/review/GTEX-BBBB-0226", answer)[0] == 403
+        assert post(server, "/api/review/GTEX-BBBB-0226?token=wrong", answer)[0] == 403
+        assert get(server, "/api/review")[0] == 403
+        assert post(server, "/api/review/GTEX-AAAA-0126?token=secret", answer)[0] == 404  # not in the queue
+        assert post(server, "/api/review/GTEX-BBBB-0226?token=secret", b'{"fibrosis_stage_reviewed": "7"}')[0] == 400
+        assert post(server, "/api/review/GTEX-BBBB-0226?token=secret", b"not json")[0] == 400
+        status, body = post(server, "/api/review/GTEX-BBBB-0226?token=secret", answer)
+        assert status == 200 and json.loads(body)["fibrosis_stage_reviewed"] == "4"
+        status, body = get(server, "/api/review?token=secret")
+        got = json.loads(body)
+        assert status == 200 and got["answers"]["GTEX-BBBB-0226"]["architecture_reviewed"] == "nodular"
+        assert got["choices"]["include_primary"] == ["yes", "no"]
+        assert table.read_bytes() == before
+        with open(store.reviewed, newline="") as f:
+            rows = list(csv.DictReader(f))
+        assert rows[0]["fibrosis_stage_reviewed"] == "4" and rows[1]["fibrosis_stage_reviewed"] == ""
+        status, body = get(server, "/static/review.js")
+        assert status == 200 and b"setupReview" in body
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
+def test_a_slide_list_shows_its_slides_in_its_order_with_their_groups(tmp_path):
+    cohort = serve.Cohort(None, write_tissue(tmp_path, "Liver")["folder"])
+    listing = tmp_path / "dev.csv"
+    pd.DataFrame({"slide": ["GTEX-BBBB-0226", "GTEX-ZZZZ-9926", "GTEX-AAAA-0126"],
+                  "group": ["nodular", "nodular", "control"]}).to_csv(listing, index=False)
+    assert cohort.restrict_to_list(listing) == ["GTEX-ZZZZ-9926"]
+    slides = cohort.meta()["slides"]
+    assert [s["slide_id"] for s in slides] == ["GTEX-BBBB-0226", "GTEX-AAAA-0126"]
+    assert slides[1]["list_order"] == 2 and slides[1]["list_of"] == 2 and slides[1]["list_group"] == "control"
+
+
+def test_grid_fields_are_served_by_name_only_for_the_shown_slides(tmp_path):
+    written = write_tissue(tmp_path / "tissues", "Liver")
+    fields = tmp_path / "fields"
+    (fields / "GTEX-AAAA-0126").mkdir(parents=True)
+    meta = {"origin_px": [-10.0, 5.0], "bin_px": 101.2, "shape": [3, 4], "params": {},
+            "fields": [{"name": "stromal_frac", "label": "Stromal fraction", "lo": 0, "hi": 1, "cmap": "magma"}]}
+    (fields / "GTEX-AAAA-0126" / "fields.json").write_text(json.dumps(meta))
+    (fields / "GTEX-AAAA-0126" / "stromal_frac.png").write_bytes(b"\x89PNG fake")
+    (fields / "GTEX-AAAA-0126" / "secret.png").write_bytes(b"\x89PNG other")
+    library = serve.Library(None, written["folder"])
+    server = ThreadingHTTPServer(("127.0.0.1", 0), serve.make_handler(library, fields_dir=fields))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        status, body = get(server, "/api/fields/GTEX-AAAA-0126")
+        assert status == 200 and json.loads(body)["shape"] == [3, 4]
+        assert get(server, "/api/fields/GTEX-AAAA-0126/stromal_frac.png") == (200, b"\x89PNG fake")
+        assert get(server, "/api/fields/GTEX-AAAA-0126/secret.png")[0] == 404  # not a listed field
+        assert get(server, "/api/fields/GTEX-AAAA-0126/..%2Ffields.json")[0] == 404
+        assert get(server, "/api/fields/GTEX-BBBB-0226")[0] == 404  # no fields for this slide
+        assert get(server, "/static/fields.js")[0] == 200
+    finally:
+        server.shutdown()
+        server.server_close()
+    no_dir = ThreadingHTTPServer(("127.0.0.1", 0), serve.make_handler(library))
+    threading.Thread(target=no_dir.serve_forever, daemon=True).start()
+    try:
+        assert get(no_dir, "/api/fields/GTEX-AAAA-0126")[0] == 404
+    finally:
+        no_dir.shutdown()
+        no_dir.server_close()

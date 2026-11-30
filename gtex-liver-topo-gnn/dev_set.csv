@@ -1,0 +1,13 @@
+slide,group,matched_to,match_level
+GTEX-1ICLZ-1526,nodular,,
+GTEX-1HSMO-1626,control,GTEX-1ICLZ-1526,Hardy Scale+Sex+Age Bracket
+GTEX-13X6I-1626,nodular,,
+GTEX-X4XX-1926,control,GTEX-13X6I-1626,Hardy Scale+Sex+Age Bracket
+GTEX-1JMPZ-0826,nodular,,
+GTEX-ZWKS-1726,control,GTEX-1JMPZ-0826,Hardy Scale+Sex+Age Bracket
+GTEX-1O9I2-2326,nodular,,
+GTEX-17HHE-0126,control,GTEX-1O9I2-2326,Hardy Scale+Sex+Age Bracket
+GTEX-1314G-0526,nodular,,
+GTEX-14A6H-0726,control,GTEX-1314G-0526,Hardy Scale+Sex+Age Bracket
+GTEX-ZTTD-1526,nodular,,
+GTEX-ZYFD-1126,control,GTEX-ZTTD-1526,Hardy Scale+Sex+Age Bracket

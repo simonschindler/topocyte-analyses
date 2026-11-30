@@ -48,6 +48,7 @@ import ctypes
 import json
 import math
 import os
+import secrets
 import struct
 import sys
 import threading
@@ -68,6 +69,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from local_colocalization import WORKERS, LocalColocalizationExtractor, neighbour_indices  # noqa: E402
+import review_store  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 # The chromatic-domains study's common module: the cohort's paths, the four classes and the pilot's constants.
@@ -882,6 +884,7 @@ class Cohort:
         self._neighbourhood: OrderedDict[tuple, bytes] = OrderedDict()  # (slide ID, k, label set) -> both values
         self._colocalization: OrderedDict[tuple, dict] = OrderedDict()  # (slide ID, k, label set) -> excess
         self.colocalization_note: str | None = None  # why a tissue's fit file is not used
+        self.review: dict[str, dict] = {}  # slide ID -> its review-queue fields (--review), else empty
         if tissue is None:
             self._load_liver(wsi_dir)
         else:
@@ -956,6 +959,57 @@ class Cohort:
         for name, s in (self.emeans_sets or {}).items():
             if s["n_cells"] != n_cohort:
                 raise ValueError(f"the e-means set {name} has {s['n_cells']:,} cells, the cohort {n_cohort:,}")
+
+    def restrict_to_review(self, path: Path) -> list[str]:
+        """Show only the review queue of a cohort table (``--review``): its rows with a ``review_order``, in that
+        order, each with its order, group and draft labels for the page. Returns the queue's slides that this
+        cohort does not hold (no cells), which the page cannot show."""
+        table = pd.read_csv(path, dtype=str, keep_default_na=False)
+        queue = table[table["review_order"] != ""].copy()
+        queue["order"] = queue["review_order"].astype(int)
+        queue = queue.sort_values("order")
+        if queue["Tissue Sample ID"].duplicated().any():
+            raise ValueError(f"{path} lists a slide twice in its review queue")
+        missing = [s for s in queue["Tissue Sample ID"] if s not in self.by_id]
+        shown = queue[~queue["Tissue Sample ID"].isin(missing)]
+        n = len(queue)
+        self.review = {
+            r["Tissue Sample ID"]: {
+                "review_order": int(r["order"]),
+                "review_of": n,
+                "review_group": r["review_group"],
+                "fibrosis_stage_draft": r["fibrosis_stage_draft"],
+                "cirrhosis_subtype_draft": r["cirrhosis_subtype_draft"],
+            }
+            for _, r in shown.iterrows()
+        }
+        rank = {slide_id: i for i, slide_id in enumerate(shown["Tissue Sample ID"])}
+        self.slides = (
+            self.slides[self.slides["slide_id"].isin(rank)]
+            .sort_values("slide_id", key=lambda ids: ids.map(rank), ignore_index=True)
+        )
+        self.by_id = {row.slide_id: row for row in self.slides.itertuples(index=False)}
+        return missing
+
+    def restrict_to_list(self, path: Path) -> list[str]:
+        """Show only the slides of a list (``--slides``): a CSV with a ``slide`` column and optionally a ``group``
+        column, in its order, each with its place and group for the page. Returns its slides without cells."""
+        table = pd.read_csv(path, dtype=str, keep_default_na=False)
+        if "slide" not in table:
+            raise ValueError(f"{path} has no slide column")
+        if table["slide"].duplicated().any():
+            raise ValueError(f"{path} lists a slide twice")
+        groups = table["group"] if "group" in table else pd.Series("", index=table.index)
+        missing = [s for s in table["slide"] if s not in self.by_id]
+        shown = [(s, g) for s, g in zip(table["slide"], groups) if s in self.by_id]
+        self.review = {s: {"list_order": i + 1, "list_of": len(shown), "list_group": g} for i, (s, g) in enumerate(shown)}
+        rank = {s: i for i, (s, _) in enumerate(shown)}
+        self.slides = (
+            self.slides[self.slides["slide_id"].isin(rank)]
+            .sort_values("slide_id", key=lambda ids: ids.map(rank), ignore_index=True)
+        )
+        self.by_id = {row.slide_id: row for row in self.slides.itertuples(index=False)}
+        return missing
 
     def forget(self) -> None:
         """Let go of the slides held in memory: their cells and every value and clustering computed from them (the
@@ -1035,6 +1089,7 @@ class Cohort:
                     "wsi": r.slide_id in self.wsis,
                     **self.notes[r.slide_id],
                     **self.donors[r.slide_id],
+                    **self.review.get(r.slide_id, {}),
                 }
                 for r in self.slides.itertuples(index=False)
             ],
@@ -1438,8 +1493,56 @@ class Library:
         return sorted(rows, key=lambda row: row["slug"])
 
 
-def make_handler(library: Library) -> type[BaseHTTPRequestHandler]:
+def load_fields(folder: Path | None, slide_id: str) -> dict | None:
+    """The precomputed grid fields of a slide (``--fields``): ``<folder>/<slide>/fields.json``, else None."""
+    if folder is None:
+        return None
+    path = folder / slide_id / "fields.json"
+    return json.loads(path.read_text()) if path.is_file() else None
+
+
+def make_handler(
+    library: Library, store: review_store.ReviewStore | None = None, token: str | None = None,
+    fields_dir: Path | None = None,
+) -> type[BaseHTTPRequestHandler]:
+    """``store`` and ``token``: the review form (``--review``); its endpoints answer only requests that carry the
+    token, which only the address printed at the start holds, since anyone on the machine reaches its ports.
+    ``fields_dir``: precomputed grid fields per slide (``--fields``), served as JSON and one PNG per field."""
+
     class Handler(BaseHTTPRequestHandler):
+        def review_allowed(self, query: dict[str, list[str]]) -> bool:
+            if store is None or token is None:
+                self.fail(HTTPStatus.NOT_FOUND, "no review form: start the server with --review")
+                return False
+            if not secrets.compare_digest(query.get("token", [""])[0], token):
+                self.fail(HTTPStatus.FORBIDDEN, "wrong or missing review token: open the address the server printed")
+                return False
+            return True
+
+        def do_POST(self) -> None:  # noqa: N802 (the stdlib's name)
+            url = urlparse(self.path)
+            parts = [unquote(p) for p in url.path.split("/") if p]
+            try:
+                if len(parts) != 3 or parts[:2] != ["api", "review"]:
+                    raise KeyError(url.path)
+                if not self.review_allowed(parse_qs(url.query)):
+                    return
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 65536:
+                    raise ValueError("the answer must be a JSON object of at most 64 kB")
+                answer = json.loads(self.rfile.read(length))
+                if not isinstance(answer, dict):
+                    raise ValueError("the answer must be a JSON object")
+                saved = store.save(parts[2], answer)
+                self.send(HTTPStatus.OK, json.dumps(saved).encode(), "application/json")
+            except KeyError as err:
+                self.fail(HTTPStatus.NOT_FOUND, f"not found: {err}")
+            except ValueError as err:  # json.JSONDecodeError is one
+                self.fail(HTTPStatus.BAD_REQUEST, str(err))
+            except Exception as err:
+                self.log_error("%s: %r", self.path, err)
+                self.fail(HTTPStatus.INTERNAL_SERVER_ERROR, str(err))
+
         def log_message(self, fmt: str, *args) -> None:  # tiles would flood the log
             if "/api/tile/" not in self.path:
                 super().log_message(fmt, *args)
@@ -1471,6 +1574,12 @@ def make_handler(library: Library) -> type[BaseHTTPRequestHandler]:
         def route(self, parts: list[str], query: dict[str, list[str]]) -> None:
             if parts in ([], ["index.html"]):
                 self.send(HTTPStatus.OK, (STATIC / "index.html").read_bytes(), STATIC_TYPES[".html"])
+                return
+            if parts == ["api", "review"]:
+                if self.review_allowed(query):
+                    body = {"answers": store.get(), "choices": review_store.CHOICES, "queue": store.queue,
+                            "reviewed_copy": str(store.reviewed)}
+                    self.send(HTTPStatus.OK, json.dumps(body).encode(), "application/json")
                 return
             if len(parts) == 2 and parts[0] == "static":
                 path = (STATIC / parts[1]).resolve()
@@ -1514,6 +1623,18 @@ def make_handler(library: Library) -> type[BaseHTTPRequestHandler]:
             elif len(parts) == 3 and parts[:2] == ["api", "emeans"] and parts[2] in cohort.by_id:
                 name, k = emeans_request(query)
                 self.send(HTTPStatus.OK, json.dumps(cohort.emeans(parts[2], name, k)).encode(), "application/json")
+            elif len(parts) == 3 and parts[:2] == ["api", "fields"] and parts[2] in cohort.by_id:
+                meta = load_fields(fields_dir, parts[2])
+                if meta is None:
+                    raise KeyError(f"no fields for {parts[2]}")
+                self.send(HTTPStatus.OK, json.dumps(meta).encode(), "application/json")
+            elif len(parts) == 4 and parts[:2] == ["api", "fields"] and parts[2] in cohort.by_id:
+                meta = load_fields(fields_dir, parts[2]) or {"fields": []}
+                names = {f["name"] for f in meta["fields"]}
+                name = parts[3].removesuffix(".png")
+                if not parts[3].endswith(".png") or name not in names:
+                    raise KeyError("/".join(parts))
+                self.send(HTTPStatus.OK, (fields_dir / parts[2] / f"{name}.png").read_bytes(), "image/png")
             elif len(parts) == 5 and parts[:2] == ["api", "tile"] and parts[2] in cohort.wsis:
                 col, row = parts[4].removesuffix(".jpeg").split("_")
                 tile = cohort.tile(parts[2], int(parts[3]), int(col), int(row))
@@ -1543,6 +1664,29 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="with --tissues: a folder of each tissue's own colocalization fit, <slug>.json (fit_colocalization.py\n"
         "--tissue); a tissue without one, or with one of another object, has that colouring off",
     )
+    parser.add_argument(
+        "--review",
+        type=Path,
+        help="with --tissues naming one tissue folder: a cohort table with a review_order column; only its review\n"
+        "queue is shown, in that order, with each slide's order, review group and draft fibrosis stage",
+    )
+    parser.add_argument(
+        "--review-out",
+        type=Path,
+        help="with --review: the folder for the review form's answers (default: review/ beside the table); the\n"
+        "table itself is never written",
+    )
+    parser.add_argument(
+        "--slides",
+        type=Path,
+        help="with --tissues naming one tissue folder: a CSV with a slide column (and optionally group); only those\n"
+        "slides are shown, in that order",
+    )
+    parser.add_argument(
+        "--fields",
+        type=Path,
+        help="a folder of precomputed grid fields, <slide>/fields.json and <slide>/<field>.png, shown over the H&E",
+    )
     parser.add_argument("--host", default="127.0.0.1", help="address to listen on (default: %(default)s)")
     parser.add_argument("--port", type=int, default=8765, help="port (default: %(default)s)")
     args = parser.parse_args(argv)
@@ -1559,6 +1703,22 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         args.colocalization_dir = args.colocalization_dir.expanduser()
         if not args.colocalization_dir.is_dir():
             parser.error(f"--colocalization-dir {args.colocalization_dir} is not a folder")
+    if args.review is not None:
+        if args.tissues is None:
+            parser.error("--review needs --tissues")
+        args.review = args.review.expanduser()
+        if not args.review.is_file():
+            parser.error(f"--review {args.review} is not a file")
+    if args.slides is not None:
+        if args.tissues is None or args.review is not None:
+            parser.error("--slides needs --tissues and does not go with --review")
+        args.slides = args.slides.expanduser()
+        if not args.slides.is_file():
+            parser.error(f"--slides {args.slides} is not a file")
+    if args.fields is not None:
+        args.fields = args.fields.expanduser()
+        if not args.fields.is_dir():
+            parser.error(f"--fields {args.fields} is not a folder")
     if args.wsi_dir is not None:
         args.wsi_dir = args.wsi_dir.expanduser()
         if not args.wsi_dir.is_dir():
@@ -1616,6 +1776,7 @@ def main(argv: list[str] | None = None) -> None:
         if args.tissues is None:
             raise
         raise SystemExit(str(err)) from None
+    store, token = None, None  # the review form's, with --review
     if args.tissues is None:
         cohort = library.get(None)
         print(f"{len(cohort.slides)} slides, {len(cohort.types)} cell types", flush=True)
@@ -1626,10 +1787,39 @@ def main(argv: list[str] | None = None) -> None:
         if args.wsi_dir is not None:
             print(f"{len(cohort.wsis)} of them with a slide file in {args.wsi_dir}", flush=True)
     else:
+        if args.review is not None:
+            if len(library.cohorts) != 1:
+                raise SystemExit("--review needs --tissues to name one tissue folder")
+            cohort = library.get(library.default, warm=False)
+            missing = cohort.restrict_to_review(args.review)
+            print(f"review queue of {args.review}: {len(cohort.slides)} slides shown in review_order", flush=True)
+            for slide_id in missing:
+                print(f"  review slide {slide_id}: no cells in the tissue object, not shown", flush=True)
+            for slide_id in cohort.slides["slide_id"]:
+                if args.wsi_dir is not None and slide_id not in cohort.wsis:
+                    print(f"  review slide {slide_id}: no slide file in {args.wsi_dir}", flush=True)
+            queue = list(cohort.slides["slide_id"]) + missing
+            store = review_store.ReviewStore(args.review, args.review_out or args.review.parent / "review", queue)
+            token = secrets.token_urlsafe(16)
+            print(f"review answers: {store.log} (every save), {store.reviewed} (the reviewed copy); "
+                  f"{len(store.answers)} slides answered so far", flush=True)
+        if args.slides is not None:
+            if len(library.cohorts) != 1:
+                raise SystemExit("--slides needs --tissues to name one tissue folder")
+            cohort = library.get(library.default, warm=False)
+            missing = cohort.restrict_to_list(args.slides)
+            print(f"slides of {args.slides}: {len(cohort.slides)} shown in its order", flush=True)
+            for slide_id in missing:
+                print(f"  slide {slide_id}: no cells in the tissue object, not shown", flush=True)
+        if args.fields is not None:
+            cohort = library.get(library.default, warm=False)
+            n = sum(load_fields(args.fields, s) is not None for s in cohort.slides["slide_id"])
+            print(f"grid fields of {args.fields}: {n} of the {len(cohort.slides)} slides have them", flush=True)
         print_tissues(library, args.wsi_dir, args.colocalization_dir)
         print(f"opens {library.default} first; /?tissue=<slug> opens another, as the page's tissue menu does", flush=True)
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(library))
-    print(f"open http://{args.host}:{args.port}/  (Ctrl-C stops)", flush=True)
+    server = ThreadingHTTPServer((args.host, args.port), make_handler(library, store, token, args.fields))
+    form = f"?review_token={token}" if token else ""
+    print(f"open http://{args.host}:{args.port}/{form}  (Ctrl-C stops)", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -187,7 +187,7 @@ After Phase 2 (if run): results for the primary comparison first, exploratory re
 ## 9. Rules
 
 - Do not modify the cohort table (Simon edits the review columns himself), Shreshta's repo, raw data or existing topocyte outputs. Work in a new branch or directory.
-- Stop and wait after starting the review session and finishing reconnaissance (Phase 0), and after Phase 1, and before any job larger than `<<GPU-hour budget>>`.
+- Stop and wait after starting the review session and finishing reconnaissance (Phase 0), and after Phase 1, and before any job larger than 100 GPU-hours.
 - The development set is the only place for tuning. No changes to groups, field, statistic or thresholds after seeing test results, except as clearly labelled exploratory analysis.
 - If something here conflicts with what the code or data look like, report the conflict instead of guessing.
 - Report failed and inconclusive results as such.

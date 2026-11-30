@@ -1,0 +1,11 @@
+torch==2.7.1
+torch_geometric==2.6.1
+numba
+numpy
+scipy
+pandas
+scikit-learn
+h5py
+gudhi
+wandb
+pytest

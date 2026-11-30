@@ -5,6 +5,8 @@
 *.html
 # ...except the liver cell viewer's page, which is source, not output.
 !gtex-liver-viewer/static/*.html
+# ...and the topo-GNN study's committed reports.
+!gtex-liver-topo-gnn/report_phase*.html
 # Temporary files of the atomic writes (e.g. results/bars/<slide>.npz.tmp) after an interrupted run.
 *.tmp
 logs/
@@ -18,3 +20,12 @@ __pycache__/
 # A study's pinned clone of a third party's repository is data, fetched at its
 # pinned commit by the study's script (betti-fpca-regression-benchmark/fetch_upstream.py).
 upstream/
+
+# gtex-liver-topo-gnn: credentials
+gtex-liver-topo-gnn/secrets/
+gtex-liver-topo-gnn/out/
+gtex-liver-topo-gnn/wandb/
+dcgm-gpu-stats-*.out
+
+# Scratch workspace of the report-building process
+.superpowers/

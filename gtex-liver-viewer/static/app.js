@@ -4,6 +4,8 @@
 import { CurvesPanel, binOf, classCounts, valueClassCounts } from "/static/curves.js";
 import { MatrixPanel } from "/static/matrix.js";
 import { PointsOverlay } from "/static/overlay.js";
+import { setupFields } from "/static/fields.js";
+import { setupReview } from "/static/review.js";
 import { CLUSTERS, DENSITY, EXTRA_TYPES, PALETTE, colourScale, rgb } from "/static/palette.js";
 
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -22,6 +24,8 @@ const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toLocaleString("en-US");
 // The tissue asked for in the address when the server shows tissue folders; without one, the server's first.
 const TISSUE = new URLSearchParams(window.location.search).get("tissue");
+let fields = null; // the grid fields over the H&E (serve.py --fields)
+let review = null; // the review form (serve.py --review, opened with its token), else null
 
 const state = {
   meta: null, // /api/meta
@@ -597,7 +601,10 @@ function renderGroups() {
 }
 
 function slideLabel(s) {
-  return `${s.slide_id} · ${fmt(s.n_cells)} cells${s.pilot ? " · pilot" : ""}${s.wsi ? " · H&E" : ""}`;
+  const order = s.review_order ? `#${s.review_order} · ` // the review queue's order (serve.py --review)
+    : s.list_order ? `#${s.list_order} · ${s.list_group ? `${s.list_group} · ` : ""}` : ""; // serve.py --slides
+  const done = review?.answered(s.slide_id) ? "✓ " : ""; // answered in the review form
+  return `${done}${order}${s.slide_id} · ${fmt(s.n_cells)} cells${s.pilot ? " · pilot" : ""}${s.wsi ? " · H&E" : ""}`;
 }
 
 // A slide's option in the list, with its GTEx pathology categories and notes as the tooltip.
@@ -611,12 +618,17 @@ function renderPathology(id) {
   const s = state.meta.slides.find((x) => x.slide_id === id);
   $("pathology").hidden = !s;
   if (!s) return;
-  $("pathology-group").textContent = isTissue() ? state.meta.tissue.name : `Pathology group: ${s.group}`;
+  $("pathology-group").textContent = s.review_order
+    ? `Review #${s.review_order} of ${s.review_of} · ${s.slide_id} · ${s.review_group} · draft stage `
+      + `${s.fibrosis_stage_draft}${s.cirrhosis_subtype_draft ? ` (${s.cirrhosis_subtype_draft})` : ""}`
+    : s.list_order ? `#${s.list_order} of ${s.list_of} · ${s.slide_id}${s.list_group ? ` · ${s.list_group}` : ""}`
+    : isTissue() ? state.meta.tissue.name : `Pathology group: ${s.group}`;
   $("pathology-flag").textContent = s.quality_flag ? `flag: ${s.quality_flag}` : s.hidden ? "hidden on the GTEx Portal" : "";
   $("pathology-donor").textContent = `Donor${s.subject_id ? ` ${s.subject_id}` : ""}: ${s.sex || "sex unknown"}, `
     + `age ${s.age_bracket || "unknown"}; Hardy scale: ${s.hardy_scale || "unknown"}`;
   $("pathology-categories").textContent = `GTEx categories: ${s.categories || "none"}`;
   $("pathology-notes").textContent = s.notes ? `Notes: ${s.notes}` : "No pathology notes.";
+  review?.show(id);
 }
 
 function renderSlides() {
@@ -1319,6 +1331,7 @@ async function loadSlide(id) {
       applyColors();
       updateScaleBar();
       setStatus(slideStatus(info));
+      fields.load(id, info);
       if (lazy) {
         $(`layer-${lazy}`).checked = true; // clearClusters checked the layer shown meanwhile
         LAZY[lazy]();
@@ -1384,6 +1397,7 @@ async function init() {
     visibilityRatio: 0.2,
   });
   viewer.addHandler("update-viewport", updateScaleBar);
+  fields = setupFields({ viewer, url: withTissue, cellsCanvas: () => overlay?.canvas });
   viewer.addHandler("resize", updateScaleBar);
   state.meta = await fetchOk(TISSUE ? `/api/meta?tissue=${encodeURIComponent(TISSUE)}` : "/api/meta")
     .then((r) => r.json());
@@ -1489,7 +1503,18 @@ async function init() {
     if (state.info) setStatus(slideStatus(state.info));
   });
   $("theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+  review = await setupReview({
+    slides: () => state.meta.slides,
+    select: (id) => { $("slides").value = id; loadSlide(id); },
+    onSaved: (id) => {
+      const option = [...$("slides").options].find((o) => o.value === id);
+      const s = state.meta.slides.find((x) => x.slide_id === id);
+      if (option && s) option.text = slideLabel(s);
+    },
+  });
   renderSlides();
+  const start = review?.firstUnanswered(); // the review starts where it was left
+  if (start && start !== state.slide) { $("slides").value = start; loadSlide(start); }
   rescale(); // the colour menus as shown (a browser may restore them on reload), then the colours
   $("slides").focus();
 }

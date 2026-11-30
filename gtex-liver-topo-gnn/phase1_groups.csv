@@ -1,0 +1,119 @@
+slide,Hardy Scale,Sex,Age Bracket,fibrosis_stage_reviewed,complete_nodule_in_piece,group,matched_to,match_score,match_level,round
+GTEX-13NYS-1226,Slow death,male,60-69,4,yes,nodular,,,,
+GTEX-13O3P-1726,Slow death,male,50-59,4,yes,nodular,,,,
+GTEX-14E6C-1826,Slow death,male,40-49,4,yes,nodular,,,,
+GTEX-16NPV-1726,Slow death,female,50-59,4,yes,nodular,,,,
+GTEX-1GMR8-1526,Intermediate death,female,50-59,4,yes,nodular,,,,
+GTEX-1NV5F-0826,Slow death,female,60-69,4,yes,nodular,,,,
+GTEX-POYW-1926,Ventilator case,male,60-69,4,yes,nodular,,,,
+GTEX-ZZPT-1726,Slow death,male,50-59,4,no,nodular,,,,
+GTEX-1192X-1026,Slow death,male,50-59,4,yes,nodular,,,,
+GTEX-132Q8-1626,Slow death,male,60-69,4,yes,nodular,,,,
+GTEX-13FHO-1126,Ventilator case,male,60-69,4,yes,nodular,,,,
+GTEX-13OVJ-1026,Fast death - natural causes,female,50-59,4,yes,nodular,,,,
+GTEX-13SLW-1426,Fast death - natural causes,male,70-79,4,yes,nodular,,,,
+GTEX-14PN4-1126,Fast death - natural causes,male,50-59,4,yes,nodular,,,,
+GTEX-15EO6-1626,Slow death,male,50-59,4,yes,nodular,,,,
+GTEX-16XZZ-1526,Ventilator case,male,60-69,4,yes,nodular,,,,
+GTEX-1C6VS-1726,Fast death - natural causes,male,60-69,4,yes,nodular,,,,
+GTEX-1F5PL-0626,Ventilator case,female,40-49,4,yes,nodular,,,,
+GTEX-1H1ZS-2126,Slow death,male,70-79,4,yes,nodular,,,,
+GTEX-1H2FU-2126,Slow death,female,60-69,4,yes,nodular,,,,
+GTEX-1H3VE-1526,Slow death,male,40-49,4,yes,nodular,,,,
+GTEX-1HBPM-1626,Slow death,female,60-69,4,yes,nodular,,,,
+GTEX-1I1GS-0826,Slow death,male,60-69,4,yes,nodular,,,,
+GTEX-1J1OQ-0826,Slow death,female,40-49,4,yes,nodular,,,,
+GTEX-1LC47-1326,Intermediate death,male,60-69,4,yes,nodular,,,,
+GTEX-1LKK1-1026,Slow death,female,50-59,4,yes,nodular,,,,
+GTEX-1P4AB-1326,Slow death,male,50-59,4,yes,nodular,,,,
+GTEX-1PWST-1326,Slow death,male,70-79,4,yes,nodular,,,,
+GTEX-1R9K4-1626,Ventilator case,male,60-69,4,yes,nodular,,,,
+GTEX-NPJ8-0726,Slow death,male,40-49,4,yes,nodular,,,,
+GTEX-P44H-1226,Slow death,male,40-49,4,yes,nodular,,,,
+GTEX-QDT8-1126,Slow death,female,30-39,4,yes,nodular,,,,
+GTEX-QMR6-0426,Slow death,male,50-59,4,yes,nodular,,,,
+GTEX-R45C-1426,Ventilator case,female,60-69,4,yes,nodular,,,,
+GTEX-XYKS-0326,Ventilator case,female,60-69,4,yes,nodular,,,,
+GTEX-ZVE2-1926,Ventilator case,male,50-59,4,yes,nodular,,,,
+GTEX-1JMQL-1226,Ventilator case,female,50-59,4,yes,nodular,,,,
+GTEX-Q734-0326,Ventilator case,female,40-49,4,yes,nodular,,,,
+GTEX-11EI6-0926,Slow death,male,60-69,,,control,GTEX-132Q8-1626,0.0,exact,2.0
+GTEX-11OF3-0726,Fast death - natural causes,male,60-69,,,control,GTEX-1C6VS-1726,0.0,exact,2.0
+GTEX-11WQK-1126,Fast death - natural causes,male,50-59,,,control,GTEX-14PN4-1126,0.0,exact,2.0
+GTEX-12WSB-1526,Slow death,female,60-69,,,control,GTEX-1LKK1-1026,1.0,adjacent age,2.0
+GTEX-12WSF-1326,Slow death,male,70-79,,,control,GTEX-1H1ZS-2126,0.0,exact,1.0
+GTEX-12ZZW-1426,Slow death,male,50-59,,,control,GTEX-14E6C-1826,1.0,adjacent age,2.0
+GTEX-1313W-1726,Fast death - natural causes,female,50-59,,,control,GTEX-13OVJ-1026,0.0,exact,1.0
+GTEX-13FHP-1426,Slow death,male,50-59,,,control,GTEX-13O3P-1726,0.0,exact,1.0
+GTEX-13IVO-1526,Slow death,male,70-79,,,control,GTEX-1PWST-1326,0.0,exact,1.0
+GTEX-13JUV-0726,Ventilator case,female,40-49,,,control,GTEX-Q734-0326,0.0,exact,2.0
+GTEX-13PDP-1826,Slow death,male,60-69,,,control,GTEX-1H3VE-1526,2.0,other sex,2.0
+GTEX-13PVR-0126,Ventilator case,female,60-69,,,control,GTEX-XYKS-0326,0.0,exact,2.0
+GTEX-13RTJ-1226,Slow death,male,60-69,,,control,GTEX-1192X-1026,1.0,adjacent age,2.0
+GTEX-13X6K-1126,Slow death,female,60-69,,,control,GTEX-1H2FU-2126,0.0,exact,1.0
+GTEX-144GO-1126,Slow death,male,60-69,,,control,GTEX-1H1ZS-2126,1.0,adjacent age,2.0
+GTEX-14753-1626,Slow death,male,60-69,,,control,GTEX-1I1GS-0826,0.0,exact,2.0
+GTEX-1477Z-0526,Slow death,male,60-69,,,control,GTEX-13O3P-1726,1.0,adjacent age,2.0
+GTEX-1497J-0726,Ventilator case,male,60-69,,,control,GTEX-1R9K4-1626,0.0,exact,2.0
+GTEX-14A5I-1726,Slow death,female,50-59,,,control,GTEX-16NPV-1726,0.0,exact,1.0
+GTEX-14BIN-0326,Fast death - natural causes,female,50-59,,,control,GTEX-13OVJ-1026,0.0,exact,2.0
+GTEX-14C5O-1026,Slow death,male,60-69,,,control,GTEX-NPJ8-0726,2.0,other sex,2.0
+GTEX-14E1K-0326,Ventilator case,male,50-59,,,control,GTEX-ZVE2-1926,0.0,exact,1.0
+GTEX-14JFF-1026,Slow death,male,60-69,,,control,GTEX-ZZPT-1726,1.0,adjacent age,2.0
+GTEX-14PHW-1726,Slow death,female,60-69,,,control,GTEX-1HBPM-1626,0.0,exact,1.0
+GTEX-14PII-1926,Slow death,male,60-69,,,control,GTEX-1P4AB-1326,1.0,adjacent age,2.0
+GTEX-14PQA-1326,Slow death,female,50-59,,,control,GTEX-QDT8-1126,2.0,other sex,2.0
+GTEX-15CHQ-0926,Slow death,male,60-69,,,control,GTEX-13NYS-1226,0.0,exact,2.0
+GTEX-15DDE-1726,Intermediate death,female,50-59,,,control,GTEX-1GMR8-1526,0.0,exact,1.0
+GTEX-15RJE-1126,Slow death,male,40-49,,,control,GTEX-P44H-1226,0.0,exact,1.0
+GTEX-15SKB-2126,Ventilator case,male,60-69,,,control,GTEX-13FHO-1126,0.0,exact,2.0
+GTEX-16MT9-2126,Ventilator case,female,60-69,,,control,GTEX-R45C-1426,0.0,exact,1.0
+GTEX-18464-2026,Slow death,male,50-59,,,control,GTEX-1192X-1026,0.0,exact,1.0
+GTEX-1B932-1426,Ventilator case,female,40-49,,,control,GTEX-1F5PL-0626,0.0,exact,2.0
+GTEX-1CB4J-0726,Intermediate death,male,60-69,,,control,GTEX-1LC47-1326,0.0,exact,1.0
+GTEX-1EH9U-1126,Slow death,male,60-69,,,control,GTEX-QMR6-0426,1.0,adjacent age,2.0
+GTEX-1F48J-1726,Slow death,female,50-59,,,control,GTEX-1J1OQ-0826,1.0,adjacent age,1.0
+GTEX-1F75B-1326,Slow death,male,50-59,,,control,GTEX-1P4AB-1326,0.0,exact,1.0
+GTEX-1F88E-1526,Slow death,female,60-69,,,control,GTEX-1NV5F-0826,0.0,exact,1.0
+GTEX-1GF9X-0426,Ventilator case,female,40-49,,,control,GTEX-Q734-0326,0.0,exact,1.0
+GTEX-1GN1U-0926,Slow death,female,50-59,,,control,GTEX-1LKK1-1026,0.0,exact,1.0
+GTEX-1H23P-1826,Slow death,male,60-69,,,control,GTEX-15EO6-1626,1.0,adjacent age,2.0
+GTEX-1HBPH-2626,Slow death,female,40-49,,,control,GTEX-QDT8-1126,1.0,adjacent age,1.0
+GTEX-1HBPI-1026,Fast death - natural causes,male,50-59,,,control,GTEX-14PN4-1126,0.0,exact,1.0
+GTEX-1HCVE-1526,Slow death,male,50-59,,,control,GTEX-QMR6-0426,0.0,exact,1.0
+GTEX-1I19N-1226,Slow death,male,70-79,,,control,GTEX-1PWST-1326,0.0,exact,2.0
+GTEX-1IKJJ-1526,Fast death - natural causes,male,60-69,,,control,GTEX-1C6VS-1726,0.0,exact,1.0
+GTEX-1IL2V-0926,Fast death - natural causes,male,70-79,,,control,GTEX-13SLW-1426,0.0,exact,2.0
+GTEX-1JJ6O-0826,Slow death,male,60-69,,,control,GTEX-13NYS-1226,0.0,exact,1.0
+GTEX-1JMOU-0726,Slow death,female,60-69,,,control,GTEX-1H2FU-2126,0.0,exact,2.0
+GTEX-1JN1M-1226,Ventilator case,female,60-69,,,control,GTEX-XYKS-0326,0.0,exact,1.0
+GTEX-1LH75-0926,Slow death,female,50-59,,,control,GTEX-1J1OQ-0826,1.0,adjacent age,2.0
+GTEX-1LVAO-1126,Slow death,male,60-69,,,control,GTEX-132Q8-1626,0.0,exact,1.0
+GTEX-1O97I-1326,Intermediate death,male,60-69,,,control,GTEX-1LC47-1326,0.0,exact,2.0
+GTEX-1RB15-0626,Ventilator case,male,60-69,,,control,GTEX-POYW-1926,0.0,exact,1.0
+GTEX-NL4W-1926,Slow death,male,50-59,,,control,GTEX-15EO6-1626,0.0,exact,1.0
+GTEX-NPJ7-2026,Slow death,female,60-69,,,control,GTEX-1HBPM-1626,0.0,exact,2.0
+GTEX-P4QR-0926,Ventilator case,male,60-69,,,control,GTEX-16XZZ-1526,0.0,exact,2.0
+GTEX-QV44-0326,Ventilator case,male,50-59,,,control,GTEX-ZVE2-1926,0.0,exact,2.0
+GTEX-QVJO-0826,Slow death,female,60-69,,,control,GTEX-1NV5F-0826,0.0,exact,2.0
+GTEX-R55F-2026,Slow death,male,50-59,,,control,GTEX-NPJ8-0726,1.0,adjacent age,1.0
+GTEX-REY6-1226,Ventilator case,male,60-69,,,control,GTEX-16XZZ-1526,0.0,exact,1.0
+GTEX-S32W-1926,Ventilator case,female,50-59,,,control,GTEX-1JMQL-1226,0.0,exact,2.0
+GTEX-S3LF-1326,Fast death - natural causes,male,70-79,,,control,GTEX-13SLW-1426,0.0,exact,1.0
+GTEX-S4Z8-0526,Ventilator case,male,60-69,,,control,GTEX-1R9K4-1626,0.0,exact,1.0
+GTEX-T2YK-1926,Slow death,male,50-59,,,control,GTEX-1H3VE-1526,1.0,adjacent age,1.0
+GTEX-WQUQ-1926,Ventilator case,male,60-69,,,control,GTEX-POYW-1926,0.0,exact,2.0
+GTEX-X261-1726,Slow death,male,50-59,,,control,GTEX-ZZPT-1726,0.0,exact,1.0
+GTEX-X4XY-1626,Ventilator case,male,60-69,,,control,GTEX-13FHO-1126,0.0,exact,1.0
+GTEX-X585-1726,Slow death,male,50-59,,,control,GTEX-P44H-1226,1.0,adjacent age,2.0
+GTEX-XMD1-1826,Slow death,male,60-69,,,control,GTEX-1I1GS-0826,0.0,exact,1.0
+GTEX-XMD3-1626,Ventilator case,female,50-59,,,control,GTEX-1JMQL-1226,0.0,exact,1.0
+GTEX-Y5V5-0926,Ventilator case,female,60-69,,,control,GTEX-R45C-1426,0.0,exact,2.0
+GTEX-ZAB4-0826,Slow death,male,40-49,,,control,GTEX-14E6C-1826,0.0,exact,1.0
+GTEX-ZVT4-0626,Intermediate death,female,50-59,,,control,GTEX-1GMR8-1526,0.0,exact,2.0
+GTEX-ZYWO-1226,Ventilator case,female,40-49,,,control,GTEX-1F5PL-0626,0.0,exact,1.0
+GTEX-ZYY3-0626,Slow death,female,60-69,,,control,GTEX-16NPV-1726,1.0,adjacent age,2.0
+GTEX-13PLJ-1026,Fast death - natural causes,female,60-69,3,no,non_nodular_fibrosis,,,,
+GTEX-13YAN-1626,Ventilator case,male,60-69,4,no,non_nodular_fibrosis,,,,
+GTEX-148VJ-0926,Fast death - natural causes,male,70-79,4,no,non_nodular_fibrosis,,,,
+GTEX-1EX96-0326,Fast death - natural causes,male,50-59,4,no,non_nodular_fibrosis,,,,

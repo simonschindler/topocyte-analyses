@@ -46,6 +46,21 @@
   .pathology .flag { color: var(--muted); font-weight: 400; }
   .pathology .categories { color: var(--ink2); }
   .pathology .notes { margin: 0; }
+  .review { gap: 6px; }
+  .review-progress { color: var(--muted); font-weight: 400; }
+  .review-form { display: flex; flex-direction: column; gap: 6px; }
+  .review-form fieldset { gap: 2px 10px; align-items: center; }
+  .review-form fieldset legend { margin-bottom: 1px; }
+  .review-clear { padding: 0 5px; font-size: 11px; color: var(--muted); cursor: pointer; }
+  .review-text { display: flex; flex-direction: column; gap: 2px; color: var(--ink2); }
+  .review-text input, .review-text textarea { font: inherit; color: var(--ink); background: var(--field);
+    border: 1px solid var(--rule); border-radius: 3px; padding: 3px 5px; resize: vertical; }
+  .review-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+  .review-buttons button { cursor: pointer; padding: 3px 8px; }
+  .review-buttons .primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 3px; }
+  .review-status { color: var(--ink2); }
+  .review-status.unsaved { color: #c4472b; }
+  .review-where { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink2); font-size: 12px; }
   .check { display: flex; align-items: center; gap: 6px; color: var(--ink2); font-size: 12px; }
   fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
@@ -123,6 +138,8 @@
   #matrix-chart svg { display: block; }
   #matrix-chart svg text { fill: var(--ink2); font-size: 10px; }
   #matrix .note { max-width: 400px; margin-top: 2px; }
+  .field-bar { height: 10px; border-radius: 2px; margin-top: 4px; }
+  .field-ends { display: flex; justify-content: space-between; font-size: 11px; }
   #curves-open {
     position: absolute; right: 16px; bottom: 16px; z-index: 6; padding: 3px 10px; cursor: pointer;
   }
@@ -147,6 +164,7 @@
     <div id="pathology-categories" class="categories"></div>
     <p id="pathology-notes" class="notes"></p>
   </div>
+  <div id="review" class="pathology review" hidden></div>
   <fieldset>
     <legend>Colour by</legend>
     <label><input type="radio" name="layer" value="types" id="layer-types" checked> <span id="types-label">HistoPLUS type</span></label>
@@ -201,6 +219,18 @@
       <button type="button" id="run">Run</button>
     </div>
     <p class="note" id="cluster-note"></p>
+  </section>
+  <section class="clusters" id="fields" hidden>
+    <div class="head">Grid field over the H&amp;E</div>
+    <label class="field">Field <select id="field-name"></select></label>
+    <div id="field-legend" hidden>
+      <div id="field-bar" class="field-bar"></div>
+      <div class="field-ends"><span id="field-lo"></span><span id="field-hi"></span></div>
+      <p class="note" id="field-note"></p>
+    </div>
+    <label class="field">Field opacity <input type="range" id="field-alpha" min="0" max="1" step="0.05" value="0.7"></label>
+    <label class="check"><input type="checkbox" id="field-cells" checked> Show the cells</label>
+    <p class="note" id="field-params"></p>
   </section>
   <label class="field">Point size <input type="range" id="size" min="0.25" max="4" step="0.25" value="1"></label>
   <label class="field">Opacity <input type="range" id="alpha" min="0.1" max="1" step="0.05" value="0.85"></label>
