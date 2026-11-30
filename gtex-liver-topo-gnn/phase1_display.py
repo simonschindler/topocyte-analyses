@@ -70,7 +70,8 @@ def region_persistence(field: np.ndarray, h1: pd.DataFrame) -> np.ndarray:
 
 def compare_classes(stored: pd.DataFrame, recomputed: pd.DataFrame) -> tuple[int, int, float]:
     """(n stored, n recomputed, max |Δ persistence|) of the classes matched by (row, col, birth) after sorting; the
-    difference is NaN if the counts or the matched positions differ. Persistence is compared at float32, the precision
+    difference is NaN if the counts or the matched keys (row, col, birth) differ. Birth and persistence are compared at
+    float32, the precision
     Phase 1 computed and stored it in (the field is float32; the CSV holds each value's shortest float32 repr, which
     read back as float64 is off by up to half a float32 step, ~1e-9 at these magnitudes)."""
     key = ["row", "col", "birth"]
@@ -81,7 +82,8 @@ def compare_classes(stored: pd.DataFrame, recomputed: pd.DataFrame) -> tuple[int
     if len(a) == 0:
         return 0, 0, 0.0
     if not (np.array_equal(a["row"].to_numpy(), b["row"].to_numpy())
-            and np.array_equal(a["col"].to_numpy(), b["col"].to_numpy())):
+            and np.array_equal(a["col"].to_numpy(), b["col"].to_numpy())
+            and np.array_equal(a["birth"].to_numpy(np.float32), b["birth"].to_numpy(np.float32))):
         return len(a), len(b), float("nan")
     pa, pb = (x["persistence"].to_numpy(np.float32).astype(np.float64) for x in (a, b))
     diff = np.abs(pa - pb)
@@ -148,16 +150,51 @@ def slide_groups(names: list[str]) -> pd.DataFrame:
     return lst.sort_values(["stage", "slide"], ascending=[False, True])[["slide", "group"]]
 
 
+CHECK_COLUMNS = ["slide", "n_classes_stored", "n_classes_recomputed", "max_abs_persistence_diff", "error"]
+
+
+def check_rows(names: list[str], process) -> list[dict]:
+    """``process(slide)`` of each slide, its check row; a slide that raises gets a row with NaN counts and difference
+    and the exception in ``error`` (empty for the others), so that one bad slide does not lose its task's rows."""
+    t0, out = time.time(), []
+    for slide in names:
+        try:
+            row = {**process(slide), "error": ""}
+        except Exception as e:  # noqa: BLE001 - recorded, reported by refs
+            row = {"slide": slide, "n_classes_stored": np.nan, "n_classes_recomputed": np.nan,
+                   "max_abs_persistence_diff": np.nan, "error": f"{type(e).__name__}: {e}"}
+            print(f"{slide} FAILED: {row['error']}", flush=True)
+        out.append(row)
+        print(f"{slide} {time.time() - t0:.0f}s", flush=True)
+    return out
+
+
+def merge_checks(check_dir: Path, names: list[str]) -> pd.DataFrame:
+    """The task check CSVs merged; refuses (SystemExit) unless they hold every slide of ``names`` exactly once. Stale
+    files of a run with a larger NTASK show up as duplicates: clear out/phase1/display_check/ before a rerun with
+    another NTASK."""
+    files = sorted(Path(check_dir).glob("check_*.csv"))
+    if not files:
+        raise SystemExit(f"no check files in {check_dir}: run all tasks first")
+    check = pd.concat([pd.read_csv(p) for p in files], ignore_index=True)
+    if "error" not in check:
+        check["error"] = ""
+    check["error"] = check["error"].astype(object).fillna("").astype(str)  # all-empty reads back as NaN floats
+    dup = sorted(set(check.loc[check["slide"].duplicated(), "slide"]))
+    missing = sorted(set(names) - set(check["slide"]))
+    extra = sorted(set(check["slide"]) - set(names))
+    if dup or missing or extra:
+        raise SystemExit(f"display check incomplete: {len(missing)} missing {missing[:5]}, {len(dup)} duplicate "
+                         f"{dup[:5]}, {len(extra)} unexpected {extra[:5]} (from {len(files)} files)")
+    return check.sort_values("slide").reset_index(drop=True)[CHECK_COLUMNS]
+
+
 def run(task: int, ntask: int) -> None:
     t0 = time.time()
     rows, f, types = pr.cohort()
     CHECK_DIR.mkdir(parents=True, exist_ok=True)
-    out = []
-    for slide in pr.chunk(slides(), task, ntask):
-        out.append(display_slide(slide, rows, f, types))
-        print(f"{slide} {time.time() - t0:.0f}s", flush=True)
-    pd.DataFrame(out, columns=["slide", "n_classes_stored", "n_classes_recomputed", "max_abs_persistence_diff"]) \
-        .to_csv(CHECK_DIR / f"check_{task:03d}.csv", index=False)
+    out = check_rows(pr.chunk(slides(), task, ntask), lambda s: display_slide(s, rows, f, types))
+    pd.DataFrame(out, columns=CHECK_COLUMNS).to_csv(CHECK_DIR / f"check_{task:03d}.csv", index=False)
     print(json.dumps({"task": task, "n_slides": len(out), "seconds": round(time.time() - t0, 1)}))
 
 
@@ -166,13 +203,13 @@ def refs() -> None:
     missing = [s for s in names if not (VIEWER / s / "fields.json").is_file()]
     if missing:
         raise SystemExit(f"{len(missing)} slides without layers, e.g. {missing[:3]}: run all tasks first")
+    check = merge_checks(CHECK_DIR, names)  # before anything is written
     n = write_refs(VIEWER, names)
-    check = pd.concat([pd.read_csv(p) for p in sorted(CHECK_DIR.glob("check_*.csv"))]).sort_values("slide")
     check.to_csv(OUT / "display_check.csv", index=False)
     slide_groups(names).to_csv(OUT / "viewer_slides.csv", index=False)
-    bad = check[~(check["max_abs_persistence_diff"] < 1e-9)]
-    print(f"{n} slides referenced; display_check: {len(check)} slides, {len(bad)} with a difference >= 1e-9 or "
-          f"a count mismatch")
+    bad = check[~(check["max_abs_persistence_diff"] < 1e-9) | (check["error"] != "")]
+    print(f"{n} slides referenced; display_check: {len(check)} slides, {len(bad)} with a difference >= 1e-9, "
+          f"a count or key mismatch, or an error")
     if len(bad):
         print(bad.to_string(index=False))
 

@@ -142,3 +142,53 @@ def test_check_reads_stored_float32_text_at_float32():
     stored = pd.read_csv(__import__("io").StringIO(rec.to_csv(index=False)))  # float32 repr read back as float64
     assert stored["persistence"].dtype == np.float64
     assert pd1.compare_classes(stored, rec) == (2, 2, 0.0)
+
+
+def test_check_compares_birth_at_float32():
+    rec = pd.DataFrame({"birth": np.float32([0.5, 0.9]), "persistence": np.float32([0.4, 0.7]), "row": [1, 3],
+                        "col": [2, 4]})
+    shifted = rec.assign(birth=rec["birth"] + np.float32(0.01))  # birth and death shifted alike: same persistence
+    n_s, n_r, d = pd1.compare_classes(shifted, rec)
+    assert (n_s, n_r) == (2, 2) and np.isnan(d)
+
+
+CHECK_COLS = ["slide", "n_classes_stored", "n_classes_recomputed", "max_abs_persistence_diff", "error"]
+
+
+def _write_check(path, slides):
+    pd.DataFrame({"slide": slides, "n_classes_stored": 1, "n_classes_recomputed": 1, "max_abs_persistence_diff": 0.0,
+                  "error": ""}).to_csv(path, index=False)
+
+
+def test_merge_checks_complete(tmp_path):
+    _write_check(tmp_path / "check_000.csv", ["A", "C"])
+    _write_check(tmp_path / "check_001.csv", ["B"])
+    check = pd1.merge_checks(tmp_path, ["A", "B", "C"])
+    assert list(check["slide"]) == ["A", "B", "C"]
+
+
+def test_merge_checks_refuses_a_missing_slide(tmp_path):
+    _write_check(tmp_path / "check_000.csv", ["A", "C"])
+    with pytest.raises(SystemExit, match="missing.*B"):
+        pd1.merge_checks(tmp_path, ["A", "B", "C"])
+
+
+def test_merge_checks_refuses_duplicates(tmp_path):
+    _write_check(tmp_path / "check_000.csv", ["A", "B"])
+    _write_check(tmp_path / "check_007.csv", ["B", "C"])  # a stale file of a run with another NTASK
+    with pytest.raises(SystemExit, match="duplicate.*B"):
+        pd1.merge_checks(tmp_path, ["A", "B", "C"])
+
+
+def test_check_rows_records_a_failing_slide():
+    def process(slide):
+        if slide == "bad":
+            raise ValueError("boom")
+        return {"slide": slide, "n_classes_stored": 3, "n_classes_recomputed": 3, "max_abs_persistence_diff": 0.0}
+
+    rows = pd1.check_rows(["ok", "bad", "ok2"], process)
+    df = pd.DataFrame(rows, columns=CHECK_COLS)
+    assert list(df["slide"]) == ["ok", "bad", "ok2"]
+    bad = df.set_index("slide").loc["bad"]
+    assert np.isnan(bad["max_abs_persistence_diff"]) and "ValueError: boom" in bad["error"]
+    assert df.set_index("slide").loc["ok", "error"] == ""
