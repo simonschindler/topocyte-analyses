@@ -85,3 +85,16 @@ img.map { image-rendering: pixelated; max-width: 100%; height: auto; display: bl
 .repro pre { margin: 0; white-space: pre-wrap; font-family: var(--font-mono); font-size: 12px; }
 .missing { color: var(--fail); font-style: italic; }
 .stub { border: 1px dashed var(--rule); padding: 12px; color: var(--muted); }
+/* Phase 1 report (Task 9) */
+h3 { font-family: var(--font-display); font-weight: 600; font-size: 18px; margin: 18px 0 6px; }
+h4 { font-family: var(--font-mono); font-weight: 500; font-size: 13px; margin: 0 0 6px; }
+section { display: flex; flex-direction: column; gap: 12px; }
+blockquote.prompt-quote { margin: 0; padding: 10px 16px; border-left: 4px solid var(--rule); background: var(--paper); display: flex; flex-direction: column; gap: 8px; }
+.contact { border-top: 1px solid var(--rule); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+img.he { max-width: 100%; height: auto; display: block; }
+.chart .pt { fill: var(--baseline); opacity: 0.55; }
+.chart .pt-ex { fill: var(--accent); }
+.chart .median { stroke: var(--accent); stroke-width: 2.5; }
+pre.repro-cmd { margin: 0; padding: 10px 12px; background: var(--paper); border: 1px solid var(--rule); white-space: pre-wrap; font-family: var(--font-mono); font-size: 12px; }
+details pre { max-height: 320px; overflow: auto; font-size: 12px; }
+caption { caption-side: top; text-align: left; font-size: 13px; color: var(--muted); padding: 6px 12px; }

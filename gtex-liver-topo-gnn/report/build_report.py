@@ -27,6 +27,7 @@ if str(STUDY) not in sys.path:  # run as a script: make `report` and `field_laye
 import pandas as pd  # noqa: E402
 
 from report import parts  # noqa: E402
+from report import phase1_sections  # noqa: E402
 
 STYLE = Path(__file__).with_name("style.css")
 FONTS = ("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:"
@@ -47,16 +48,18 @@ _GFL_MODELS = ["gfl", "gfl_values", "gfl_h01", "gfl_h1"]  # togl_config.GFL_MODE
 _P2_START = ("cd gtex-liver-topo-gnn && bash start_togl_fm_viewer.sh [togl_fm_sym|togl_fm]   "
              "(one-way composition runs: bash start_togl_viewer.sh); then share-port 8766 and run the printed "
              "command on the laptop")
-_P1_START = ("cd gtex-liver-viewer && ../gtex-liver-chromatic-domains/.venv/bin/python serve.py "
-             "--tissues /nobackup/lab_rendeiro/projects/topocyte/topocyte_data/gtex_tissues/liver "
-             "--wsi-dir /nobackup/lab_rendeiro/projects/histopath/data/gtex/svs "
-             "--slides ../gtex-liver-topo-gnn/out/phase1/viewer_slides.csv "
-             "--fields ../gtex-liver-topo-gnn/out/phase1/viewer --port 8767; then share-port 8767 and run the "
-             "printed command on the laptop")
+_P1_START = ("cd gtex-liver-topo-gnn && bash start_phase1_viewer.sh; then share-port 8767 on the cluster and, on "
+             "the laptop: " + phase1_sections.TUNNEL)
 
 
 def _sec(id_, title, sources, **extra):
     return {"id": id_, "title": title, "sources": sources, "render": None, **extra}
+
+
+def _with_renders(sections, renders):
+    for sec in sections:
+        sec["render"] = renders.get(sec["id"])
+    return sections
 
 
 def manifest(phase: str) -> dict:
@@ -75,7 +78,7 @@ def manifest(phase: str) -> dict:
             "results": [],
             "result_files": ["out/phase1/results.json", "out/phase1b/results.json"],
             "exports": ["out/phase1/viewer"],
-            "sections": [
+            "sections": _with_renders([
                 _sec("verdict", "0. Verdict", ["out/phase1/results.json", "out/phase1b/results.json"]),
                 _sec("question", "1. Question and go/no-go criteria",
                      ["togl_liver_benchmark_agent_prompt.md (4.7)", "phase1_config.py"]),
@@ -90,7 +93,7 @@ def manifest(phase: str) -> dict:
                                                                    "phase1b_plan.md"]),
                 _sec("known-issues", "7. Known issues and what was not done", ["out/phase1/display_check.csv"]),
                 _sec("reproduce", "A. Reproducibility", ["report/run_metadata.json", "phase1_config.py"]),
-            ],
+            ], phase1_sections.SECTIONS),
         }
     if phase == "phase2":
         superseded = "4.5 (symmetrised edges)"
@@ -232,7 +235,8 @@ def build(phase: str, root: Path = STUDY, repo: Path = REPO, out: Path | None = 
         tmp.unlink(missing_ok=True)
         raise
     tmp.replace(out)
-    print(f"wrote {out}; stamp: commit {st['commit']}, dirty {st['dirty']}")
+    n = ctx.get("N")
+    print(f"wrote {out}; stamp: commit {st['commit']}, dirty {st['dirty']}; tagged values: {n.count if n else 0}")
     return out
 
 
