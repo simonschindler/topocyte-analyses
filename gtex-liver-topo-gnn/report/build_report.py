@@ -28,6 +28,7 @@ import pandas as pd  # noqa: E402
 
 from report import parts  # noqa: E402
 from report import phase1_sections  # noqa: E402
+from report import phase2_sections  # noqa: E402
 
 STYLE = Path(__file__).with_name("style.css")
 FONTS = ("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:"
@@ -113,7 +114,8 @@ def manifest(phase: str) -> dict:
                 {"path": "out/togl_sym/results.json", "models": _TOGL_MODELS + _GFL_MODELS},
                 {"path": "out/togl_fm_sym/results.json", "models": _TOGL_MODELS + _GFL_MODELS + ["ridge_fm_mean"]},
             ],
-            "result_files": [],
+            "result_files": ["out/togl_domain_metrics.csv", "out/togl_domain_metrics_sym.csv",
+                             "out/togl_stripe_check.csv", "out/togl_stripe_check_sym.csv", "out/togl_fm/pca.npz"],
             "exports": [
                 "out/togl/viewer", "out/togl_fm/viewer", "out/togl_fm_sym/viewer",
                 "out/togl/filtrations", "out/togl_fm/filtrations",
@@ -121,7 +123,7 @@ def manifest(phase: str) -> dict:
                 "out/togl_sym/filtrations_gfl", "out/togl_fm_sym/filtrations_gfl",
                 "out/togl_sym/filtrations_gfl_h01", "out/togl_fm_sym/filtrations_gfl_h01",
             ],
-            "sections": [
+            "sections": _with_renders([
                 _sec("verdict", "0. Verdict", ["out/togl_sym/results.json", "out/togl_fm_sym/results.json"]),
                 _sec("status", "1. Status and question", ["togl_liver_benchmark_agent_prompt.md"]),
                 _sec("data", "2. Data", ["report_phase1.html", "out/togl_fm/pca.npz"]),
@@ -149,11 +151,13 @@ def manifest(phase: str) -> dict:
                      maps={"folder": "out/togl_fm_sym/viewer", "layers": None},
                      domain_metrics="out/togl_domain_metrics_sym.csv"),
                 _sec("maps", "5. Map evidence across experiments",
-                     ["report/panel_phase2.csv", "out/togl_fm_sym/viewer", "out/report_cache",
-                      "out/togl_fm_sym/filtration_celltypes_summary.csv"]),
-                _sec("known-issues", "6. Known issues", []),
+                     ["report/panel_phase2.csv", "out/togl/viewer", "out/togl_fm/viewer", "out/togl_fm_sym/viewer",
+                      "out/report_cache", "out/togl_fm/filtration_celltypes_summary.csv",
+                      "out/togl_fm_sym/filtration_celltypes_summary.csv", "out/togl_stripe_check_sym.csv",
+                      "out/togl_domain_metrics_sym.csv"]),
+                _sec("known-issues", "6. Known issues", ["out/togl_stripe_check.csv", "out/togl_stripe_check_sym.csv"]),
                 _sec("reproduce", "A. Reproducibility", ["report/run_metadata.json", "togl_config.py"]),
-            ],
+            ], phase2_sections.SECTIONS),
         }
     raise ValueError(f"unknown phase {phase!r}; use phase1 or phase2")
 
@@ -190,7 +194,8 @@ def _section_html(sec: dict, ctx: dict) -> str:
         f'<p class="stub">Content added in Task {9 if ctx["manifest"]["phase"] == "phase1" else 10}.</p>')
     note = ""
     if sec.get("superseded_by"):
-        note = f'<p class="note">Superseded by {parts.esc(sec["superseded_by"])}.</p>'
+        note = (f'<p class="note superseded">Superseded by {parts.esc(sec["superseded_by"])}: these runs used '
+                f'one-way edges; their numbers and maps are kept as run and every table and figure is labelled.</p>')
     return f'<section id="{parts.esc(sec["id"])}"><h2>{parts.esc(sec["title"])}</h2>{note}{body}</section>'
 
 

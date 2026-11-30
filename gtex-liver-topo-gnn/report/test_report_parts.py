@@ -185,6 +185,9 @@ def _complete_phase2_fixture(root):
     for folder in m["exports"]:
         (root / folder).mkdir(parents=True, exist_ok=True)
         (root / folder / "x").write_text("")
+    for f in m["result_files"]:
+        (root / f).parent.mkdir(parents=True, exist_ok=True)
+        (root / f).write_text("")
     return m
 
 

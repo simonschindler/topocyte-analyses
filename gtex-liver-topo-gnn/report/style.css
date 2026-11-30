@@ -98,3 +98,9 @@ img.he { max-width: 100%; height: auto; display: block; }
 pre.repro-cmd { margin: 0; padding: 10px 12px; background: var(--paper); border: 1px solid var(--rule); white-space: pre-wrap; font-family: var(--font-mono); font-size: 12px; }
 details pre { max-height: 320px; overflow: auto; font-size: 12px; }
 caption { caption-side: top; text-align: left; font-size: 13px; color: var(--muted); padding: 6px 12px; }
+/* Phase 2 report (Task 10) */
+.superseded-tag { color: var(--fail); font-weight: 600; }
+p.note.superseded { color: var(--fail); border-left: 4px solid var(--fail); padding: 6px 12px; background: var(--paper); }
+.map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 8px; }
+.map-grid figure { padding: 8px; gap: 4px; }
+.map-grid figcaption { font-size: 11px; line-height: 1.4; }
