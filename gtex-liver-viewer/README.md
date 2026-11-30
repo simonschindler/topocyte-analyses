@@ -463,7 +463,17 @@ files above):
   caches are per tissue, of which only the two used last keep theirs, so that
   the server needs no more memory for many tissues than for two. A `Cohort` is
   the liver cohort or one tissue folder; the `Library` holds what the server
-  shows.
+  shows. With `--fields`, `/api/fields/<id>` gives a slide's `fields.json`,
+  `/api/fields/<id>/<name>.png` one field's PNG, unchanged, and
+  `/api/fieldref/<key>` the cohort reference `<fields>/ref/<key>.json` (keys
+  `[A-Za-z0-9_.-]+`, else 404). A field with `"encoding": "u16rg"`
+  (`gtex-liver-topo-gnn/field_layers.py`) holds values, not colours:
+  `static/scaling.js` decodes them and colours them over two integer
+  percentiles (2 and 98 by default) of the cohort reference (its `ref`) or of
+  the slide, in viridis, magma or RdBu_r (RdBu_r first for a diverging field,
+  whose range is then even about 0). A field without `encoding` is a colour
+  PNG, shown as drawn. `make_value_field_fixture.py <slide> <out>` writes a
+  fields folder of each kind to check them in the browser.
 - `local_colocalization.py`: `LocalColocalizationExtractor` (fit, transform,
   summarize_cloud), numpy and scipy only, with `test_local_colocalization.py`
   (the null by Monte Carlo over 200,000 relabellings, self-exclusion, small

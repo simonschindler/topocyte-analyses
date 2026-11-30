@@ -48,6 +48,7 @@ import ctypes
 import json
 import math
 import os
+import re
 import secrets
 import struct
 import sys
@@ -1501,6 +1502,19 @@ def load_fields(folder: Path | None, slide_id: str) -> dict | None:
     return json.loads(path.read_text()) if path.is_file() else None
 
 
+FIELDREF_KEY = re.compile(r"[A-Za-z0-9_.-]+")
+
+
+def load_fieldref(folder: Path | None, key: str) -> Path | None:
+    """The reference percentiles a value-encoded field layer is scaled by in cohort mode: ``<folder>/ref/<key>.json``
+    (its "ref"), else None, as for a key outside ``[A-Za-z0-9_.-]+``."""
+    if folder is None or not FIELDREF_KEY.fullmatch(key):
+        return None
+    refs = (folder / "ref").resolve()
+    path = (refs / f"{key}.json").resolve()
+    return path if path.parent == refs and path.is_file() else None
+
+
 def make_handler(
     library: Library, store: review_store.ReviewStore | None = None, token: str | None = None,
     fields_dir: Path | None = None,
@@ -1635,6 +1649,11 @@ def make_handler(
                 if not parts[3].endswith(".png") or name not in names:
                     raise KeyError("/".join(parts))
                 self.send(HTTPStatus.OK, (fields_dir / parts[2] / f"{name}.png").read_bytes(), "image/png")
+            elif len(parts) == 3 and parts[:2] == ["api", "fieldref"]:
+                path = load_fieldref(fields_dir, parts[2])
+                if path is None:
+                    raise KeyError("/".join(parts))
+                self.send(HTTPStatus.OK, path.read_bytes(), "application/json")
             elif len(parts) == 5 and parts[:2] == ["api", "tile"] and parts[2] in cohort.wsis:
                 col, row = parts[4].removesuffix(".jpeg").split("_")
                 tile = cohort.tile(parts[2], int(parts[3]), int(col), int(row))

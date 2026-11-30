@@ -1,19 +1,29 @@
 // Precomputed grid fields over the H&E (serve.py --fields): /api/fields/<id> lists a slide's fields and where its
 // grid lies in level-0 px; /api/fields/<id>/<name>.png is one field, one pixel per grid bin, transparent off tissue.
-// Each field's colour range is shared by every slide it was computed for, so slides compare by colour.
+// Two kinds of field PNG:
+// - legacy, a field without "encoding": drawn in colour already, its range shared by every slide it was computed for;
+// - "encoding": "u16rg", the values themselves (scaling.js): the page colours them over percentiles of the cohort's
+//   reference (/api/fieldref/<ref>, the layer's "ref") or of this slide, in the colour map chosen.
 
-// A few stops of each colour map the PNGs were drawn with (matplotlib), for the legend's gradient.
-const STOPS = {
-  magma: ["#000004", "#3b0f70", "#8c2981", "#de4968", "#fe9f6d", "#fcfdbf"],
-  viridis: ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"],
-  RdBu_r: ["#053061", "#4393c3", "#f7f7f7", "#d6604d", "#67001f"],
-};
+import { STOPS, colourise, decodeLayer, defaultCmap, percentilePair, scaleRange } from "/static/scaling.js";
 
 const $ = (id) => document.getElementById(id);
 
 function number(x) {
   const a = Math.abs(x);
   return a >= 100 ? x.toFixed(0) : a >= 1 ? x.toFixed(2) : x.toFixed(3);
+}
+
+// A value layer's PNG as RGBA bytes, exactly as written (no colour management, no premultiplied alpha).
+async function readPixels(response) {
+  const bitmap = await createImageBitmap(await response.blob(), {
+    colorSpaceConversion: "none", premultiplyAlpha: "none",
+  });
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  context.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
 // deps: viewer (OpenSeadragon), url(path) (adds the page's tissue), cellsCanvas() (the points overlay's canvas).
@@ -23,45 +33,140 @@ export function setupFields({ viewer, url, cellsCanvas }) {
   let slide = null;
   let meta = null;
   let item = null; // the shown field's TiledImage
+  let itemUrl = null; // the object URL a coloured value layer was handed to OpenSeadragon by, kept while it shows
   let width = 1; // the slide's level-0 width: OpenSeadragon's viewport unit
+  let shown = 0; // counts the layers asked for; an answer to an older request is dropped
+  let layer = null; // the value layer shown: {spec, values, width, ref}
+  let percentiles = [2, 98]; // the last valid pair of the percentile inputs
+  let cmapOf = null; // the field whose default colour map the menu holds; a choice made then stays across slides
+  const refs = new Map(); // ref key -> promise of its sidecar, or null if the server has none
 
-  function legend(spec) {
-    const bar = $("field-bar");
-    bar.style.background = `linear-gradient(to right, ${(STOPS[spec.cmap] ?? STOPS.viridis).join(", ")})`;
-    $("field-lo").textContent = number(spec.lo);
-    $("field-hi").textContent = number(spec.hi);
-    $("field-note").textContent = `${spec.label}; the colours span the same range on every development slide, `
-      + "values beyond it take the end colours.";
+  function ref(key) {
+    if (!refs.has(key)) {
+      refs.set(key, fetch(url(`/api/fieldref/${encodeURIComponent(key)}`))
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null));
+    }
+    return refs.get(key);
+  }
+
+  function ends(stops, lo, hi) {
+    $("field-bar").style.background = `linear-gradient(to right, ${stops.join(", ")})`;
+    $("field-lo").textContent = number(lo);
+    $("field-hi").textContent = number(hi);
   }
 
   function remove() {
     if (item) viewer.world.removeItem(item);
+    if (itemUrl) URL.revokeObjectURL(itemUrl);
     item = null;
+    itemUrl = null;
   }
 
-  function show() {
-    remove();
-    const name = select.value;
-    const spec = meta?.fields.find((f) => f.name === name);
-    $("field-legend").hidden = !spec;
-    if (!spec) return;
-    legend(spec);
-    const id = slide;
-    const place = meta.layers?.[name] ?? meta; // a field on a grid of its own names it in "layers"
+  // Put an image on the field's grid; it replaces the shown one once loaded, unless a later request came first.
+  function place(name, imageUrl, request, objectUrl = null) {
+    const spot = meta.layers?.[name] ?? meta; // a field on a grid of its own names it in "layers"
     viewer.addSimpleImage({
-      url: url(`/api/fields/${encodeURIComponent(id)}/${name}.png`),
-      x: place.origin_px[0] / width,
-      y: place.origin_px[1] / width,
-      width: (place.shape[1] * place.bin_px) / width,
+      url: imageUrl,
+      x: spot.origin_px[0] / width,
+      y: spot.origin_px[1] / width,
+      width: (spot.shape[1] * spot.bin_px) / width,
       opacity: Number($("field-alpha").value),
       success: (event) => {
-        if (slide !== id || select.value !== name) viewer.world.removeItem(event.item); // a later choice won
-        else { remove(); item = event.item; }
+        if (request !== shown) {
+          viewer.world.removeItem(event.item);
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+        } else {
+          remove();
+          item = event.item;
+          itemUrl = objectUrl;
+        }
       },
     });
   }
 
+  // Colour the value layer by the scaling controls and show it.
+  async function paint() {
+    if (!layer) return;
+    const request = ++shown;
+    const { spec, values, ref: reference } = layer;
+    const mode = $("field-mode").value;
+    const [from, to] = percentiles;
+    const cmap = $("field-cmap").value;
+    const [lo, hi] = scaleRange(values, mode, reference?.percentiles, from, to, Boolean(spec.diverging));
+    ends(STOPS[cmap], lo, hi);
+    const of = mode === "cohort" ? reference.label : "this slide";
+    $("field-note").textContent = `${spec.label}; colours span percentiles ${from}–${to} of ${of}`
+      + (spec.diverging ? ", widened to be even about 0" : "")
+      + (reference ? `. Fold reference: ${spec.ref} (${reference.n_slides} slides).`
+        : `. No cohort reference (${spec.ref ?? "none named"}) on the server.`);
+    const canvas = new OffscreenCanvas(layer.width, values.length / layer.width);
+    canvas.getContext("2d").putImageData(colourise(values, lo, hi, STOPS[cmap], layer.width), 0, 0);
+    const blob = await canvas.convertToBlob({ type: "image/png" });
+    if (request !== shown) return;
+    const objectUrl = URL.createObjectURL(blob);
+    place(spec.name, objectUrl, request, objectUrl);
+  }
+
+  async function showValues(spec, id, request) {
+    const [response, reference] = await Promise.all([
+      fetch(url(`/api/fields/${encodeURIComponent(id)}/${spec.name}.png`)),
+      spec.ref ? ref(spec.ref) : null,
+    ]);
+    if (request !== shown) return;
+    if (!response.ok) {
+      $("field-note").textContent = `${spec.label}: the server has no image of it (${response.status}).`;
+      return;
+    }
+    const pixels = await readPixels(response);
+    if (request !== shown) return;
+    if (cmapOf !== spec.name) {
+      $("field-cmap").value = defaultCmap(spec);
+      cmapOf = spec.name;
+    }
+    const cohort = $("field-mode").querySelector('option[value="cohort"]');
+    cohort.disabled = !reference;
+    if (!reference) $("field-mode").value = "slide";
+    layer = { spec, values: decodeLayer(pixels, spec.lo, spec.hi), width: pixels.width, ref: reference };
+    $("field-scale").hidden = false;
+    paint();
+  }
+
+  function show() {
+    const request = ++shown;
+    remove();
+    layer = null;
+    $("field-scale").hidden = true;
+    const name = select.value;
+    const spec = meta?.fields.find((f) => f.name === name);
+    $("field-legend").hidden = !spec;
+    if (!spec) return;
+    if (spec.encoding === "u16rg") {
+      $("field-note").textContent = `${spec.label}: loading…`;
+      showValues(spec, slide, request);
+      return;
+    }
+    if (spec.encoding) {
+      $("field-note").textContent = `${spec.label}: encoding ${spec.encoding} is not one this page reads.`;
+      return;
+    }
+    ends(STOPS[spec.cmap] ?? STOPS.viridis, spec.lo, spec.hi);
+    $("field-note").textContent = `${spec.label}; the colours span the same range on every development slide, `
+      + "values beyond it take the end colours.";
+    place(name, url(`/api/fields/${encodeURIComponent(slide)}/${name}.png`), request);
+  }
+
   select.addEventListener("change", show);
+  $("field-mode").addEventListener("change", paint);
+  $("field-cmap").addEventListener("change", paint);
+  for (const input of [$("field-from"), $("field-to")]) {
+    input.addEventListener("change", () => {
+      const pair = percentilePair($("field-from").value, $("field-to").value);
+      if (pair) percentiles = pair;
+      [$("field-from").value, $("field-to").value] = percentiles; // an invalid pair goes back to the last valid one
+      if (pair) paint();
+    });
+  }
   $("field-alpha").addEventListener("input", () => item?.setOpacity(Number($("field-alpha").value)));
   $("field-cells").addEventListener("change", () => {
     const canvas = cellsCanvas();
@@ -72,7 +177,11 @@ export function setupFields({ viewer, url, cellsCanvas }) {
     // Called once a slide is open (its world holds only the H&E): list its fields and show the one chosen before.
     async load(id, info) {
       slide = id;
+      shown++; // a field still loading belongs to the slide before
+      if (itemUrl) URL.revokeObjectURL(itemUrl);
       item = null; // opening the slide cleared the world
+      itemUrl = null;
+      layer = null;
       width = info.width;
       meta = null;
       const keep = select.value;

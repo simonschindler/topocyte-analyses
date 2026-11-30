@@ -434,3 +434,93 @@ def test_load_colocalization_reads_the_cohort_sums_and_refuses_a_misshapen_file(
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="sums"):
         serve.load_colocalization(path)
+
+
+def field_server(fields_dir, slides=("S1",)):
+    """A server over a stand-in library whose one cohort holds ``slides``, serving ``fields_dir``; (base URL, stop)."""
+    import threading
+    from http.server import ThreadingHTTPServer
+    from types import SimpleNamespace
+
+    cohort = SimpleNamespace(by_id={s: None for s in slides})
+    library = SimpleNamespace(get=lambda tissue, warm=True: cohort)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), serve.make_handler(library, fields_dir=fields_dir))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def stop():
+        server.shutdown()
+        server.server_close()
+
+    return f"http://127.0.0.1:{server.server_address[1]}", stop
+
+
+def fetch(url):
+    """(status, body) of a GET, an HTTP error's status included."""
+    import urllib.error
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(url) as response:
+            return response.status, response.read()
+    except urllib.error.HTTPError as err:
+        return err.code, err.read()
+
+
+def test_fieldref_serves_sidecar(tmp_path):
+    (tmp_path / "ref").mkdir()
+    ref = {"label": "fold 0 training slides", "n_slides": 3, "percentiles": [float(i) for i in range(101)]}
+    (tmp_path / "ref" / "scar.f0.json").write_text(json.dumps(ref))
+    base, stop = field_server(tmp_path)
+    try:
+        status, body = fetch(f"{base}/api/fieldref/scar.f0")
+        assert status == 200 and json.loads(body) == ref
+        assert fetch(f"{base}/api/fieldref/missing")[0] == 404
+    finally:
+        stop()
+
+
+def test_fieldref_rejects_bad_key(tmp_path):
+    (tmp_path / "ref").mkdir()
+    (tmp_path / "x.json").write_text("{}")  # what ../x would reach
+    (tmp_path / "ref" / "ok.json").write_text("{}")
+    base, stop = field_server(tmp_path)
+    try:
+        for key in ("../x", "..%2Fx", "a%20b", "ok%00"):
+            assert fetch(f"{base}/api/fieldref/{key}")[0] == 404, key
+    finally:
+        stop()
+    base, stop = field_server(None)  # no --fields: nothing to serve
+    try:
+        assert fetch(f"{base}/api/fieldref/ok")[0] == 404
+    finally:
+        stop()
+
+
+def test_field_png_served_unchanged_for_u16rg(tmp_path):
+    import io
+    import sys
+    from pathlib import Path
+
+    from PIL import Image
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gtex-liver-topo-gnn"))
+    import field_layers
+
+    values = np.linspace(0, 1, 12).reshape(3, 4)
+    values[1, 1] = np.nan
+    png, lo, hi = field_layers.encode(values)
+    (tmp_path / "S1").mkdir()
+    (tmp_path / "S1" / "v.png").write_bytes(png)
+    meta = {"origin_px": [0, 0], "bin_px": 10, "shape": [3, 4], "params": {"bin_um": 5},
+            "fields": [field_layers.layer_entry("v", "V", "viridis", lo, hi, "v.ref")]}
+    (tmp_path / "S1" / "fields.json").write_text(json.dumps(meta))
+    base, stop = field_server(tmp_path)
+    try:
+        status, body = fetch(f"{base}/api/fields/S1/v.png")
+        assert status == 200 and body == png
+        np.testing.assert_allclose(field_layers.decode(body, lo, hi), values, atol=1e-4)
+        assert Image.open(io.BytesIO(body)).mode == "RGBA"
+        status, body = fetch(f"{base}/api/fields/S1")
+        assert status == 200 and json.loads(body)["fields"][0]["encoding"] == "u16rg"
+    finally:
+        stop()

@@ -228,6 +228,12 @@
       <div class="field-ends"><span id="field-lo"></span><span id="field-hi"></span></div>
       <p class="note" id="field-note"></p>
     </div>
+    <div class="neighbourhood" id="field-scale" hidden>
+      <label>Colours by <select id="field-mode"><option value="cohort">cohort</option><option value="slide">slide</option></select></label>
+      <label>percentiles <input type="number" id="field-from" min="0" max="99" step="1" value="2"></label>
+      <label>to <input type="number" id="field-to" min="1" max="100" step="1" value="98"></label>
+      <label>map <select id="field-cmap"><option value="viridis">viridis</option><option value="magma">magma</option><option value="RdBu_r">RdBu_r</option></select></label>
+    </div>
     <label class="field">Field opacity <input type="range" id="field-alpha" min="0" max="1" step="0.05" value="0.7"></label>
     <label class="check"><input type="checkbox" id="field-cells" checked> Show the cells</label>
     <p class="note" id="field-params"></p>
