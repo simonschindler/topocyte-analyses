@@ -474,6 +474,17 @@ files above):
   whose range is then even about 0). A field without `encoding` is a colour
   PNG, shown as drawn. `make_value_field_fixture.py <slide> <out>` writes a
   fields folder of each kind to check them in the browser.
+  With `--scores <csv>` (`gtex-liver-topo-gnn/togl_scores.py` writes
+  `out/scores.csv`: per slide and complete model its stage, `fold_r0` and the
+  mean held-out prediction of three repeats), `/api/scores` gives the models and,
+  per shown slide, its stage, fold and each model's `pred_mean` under
+  `<variant>/<run>/<model>`; without it a 404, and the page shows no score
+  controls. `static/scores.js` then adds a model chooser, the list's predicted
+  stage and error (pred − stage), sortable, filters on stage, fold, predicted
+  stage, error and the disagreement |A − B| of two models, and the open slide's
+  table of every model. The page keeps its view in the address
+  (`?slide=&layer=&scale=&from=&to=` and the score controls, beside `tissue=`),
+  so a copied address opens the same view.
 - `local_colocalization.py`: `LocalColocalizationExtractor` (fit, transform,
   summarize_cloud), numpy and scipy only, with `test_local_colocalization.py`
   (the null by Monte Carlo over 200,000 relabellings, self-exclusion, small
@@ -483,7 +494,7 @@ files above):
   the controls and the OpenSeadragon canvas), `overlay.js` (the WebGL point
   layer, from cosine_viewer's `WsiGLOverlay`), `curves.js` (the class-curves
   panel), `matrix.js` (the colocalization matrix) and `palette.js` (the colour
-  maps).
+  maps), `fields.js` (the grid fields) and `scores.js` (the model scores).
 - `test_viewer.py`, the server's tests, and `test_tissues.py`, those of the
   tissue folders: finding them, `slides.csv`, the class map's "other", the slide's
   own Voronoi deciles, a tissue's layers and the server's routing by tissue, on

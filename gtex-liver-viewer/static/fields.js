@@ -26,8 +26,9 @@ async function readPixels(response) {
   return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-// deps: viewer (OpenSeadragon), url(path) (adds the page's tissue), cellsCanvas() (the points overlay's canvas).
-export function setupFields({ viewer, url, cellsCanvas }) {
+// deps: viewer (OpenSeadragon), url(path) (adds the page's tissue), cellsCanvas() (the points overlay's canvas),
+// onChange(state) (called with getState() whenever the field shown or its scaling changes, for the page's address).
+export function setupFields({ viewer, url, cellsCanvas, onChange = () => {} }) {
   const box = $("fields");
   const select = $("field-name");
   let slide = null;
@@ -40,6 +41,13 @@ export function setupFields({ viewer, url, cellsCanvas }) {
   let percentiles = [2, 98]; // the last valid pair of the percentile inputs
   let cmapOf = null; // the field whose default colour map the menu holds; a choice made then stays across slides
   const refs = new Map(); // ref key -> promise of its sidecar (200), or of null (404: the server has none)
+  let wanted = null; // a field asked for by setState before the slide's fields were listed: shown once they are
+
+  // The field shown (or asked for) and its scaling, as the page's address holds them.
+  function getState() {
+    return { layer: wanted ?? (select.value || null), scale: $("field-mode").value, from: percentiles[0], to: percentiles[1] };
+  }
+  const changed = () => onChange(getState());
 
   // A layer's cohort reference, or null without one. Only a 200 or a 404 is kept; a failed fetch or another status
   // gives null now and is asked again the next time.
@@ -106,6 +114,7 @@ export function setupFields({ viewer, url, cellsCanvas }) {
 
   // Colour the value layer by the scaling controls and show it.
   function paint() {
+    changed();
     if (!layer) return;
     const request = ++shown;
     paintLayer(layer, request).catch(failed(layer.spec.label, request));
@@ -149,13 +158,17 @@ export function setupFields({ viewer, url, cellsCanvas }) {
     }
     const cohort = $("field-mode").querySelector('option[value="cohort"]');
     cohort.disabled = !reference;
-    if (!reference) $("field-mode").value = "slide";
+    if (!reference && $("field-mode").value !== "slide") {
+      $("field-mode").value = "slide";
+      changed();
+    }
     layer = { spec, values: decodeLayer(pixels, spec.lo, spec.hi), width: pixels.width, ref: reference };
     $("field-scale").hidden = false;
     paint();
   }
 
   function show() {
+    changed();
     const request = ++shown;
     remove();
     layer = null;
@@ -179,7 +192,10 @@ export function setupFields({ viewer, url, cellsCanvas }) {
     place(name, spec.label, url(`/api/fields/${encodeURIComponent(slide)}/${name}.png`), request);
   }
 
-  select.addEventListener("change", show);
+  select.addEventListener("change", () => {
+    wanted = null; // a choice made here replaces one the address asked for
+    show();
+  });
   $("field-mode").addEventListener("change", paint);
   $("field-cmap").addEventListener("change", paint);
   for (const input of [$("field-from"), $("field-to")]) {
@@ -196,7 +212,30 @@ export function setupFields({ viewer, url, cellsCanvas }) {
     if (canvas) canvas.style.visibility = $("field-cells").checked ? "visible" : "hidden";
   });
 
+  // Set the field and its scaling (any of them; one left out stays): {layer: name or null, scale: "cohort" | "slide",
+  // from, to: percentiles}. A field the open slide does not list (or not yet) is shown once a slide that has it opens.
+  function setState({ layer: name, scale, from, to } = {}) {
+    if (scale === "cohort" || scale === "slide") $("field-mode").value = scale;
+    if (from !== undefined && to !== undefined) {
+      const pair = percentilePair(from, to);
+      if (pair) percentiles = pair;
+      [$("field-from").value, $("field-to").value] = percentiles;
+    }
+    if (name !== undefined) {
+      if (meta && (name === null || meta.fields.some((f) => f.name === name))) {
+        wanted = null;
+        select.value = name ?? "";
+        show();
+        return;
+      }
+      wanted = name;
+    }
+    paint(); // repaints the value layer shown, if any, and reports the state
+  }
+
   return {
+    getState,
+    setState,
     // Called once a slide is open (its world holds only the H&E): list its fields and show the one chosen before.
     async load(id, info) {
       slide = id;
@@ -207,7 +246,7 @@ export function setupFields({ viewer, url, cellsCanvas }) {
       layer = null;
       width = info.width;
       meta = null;
-      const keep = select.value;
+      const keep = wanted ?? select.value;
       const response = await fetch(url(`/api/fields/${encodeURIComponent(id)}`));
       if (slide !== id) return;
       if (!response.ok) {
@@ -218,6 +257,7 @@ export function setupFields({ viewer, url, cellsCanvas }) {
       if (slide !== id) return;
       select.replaceChildren(new Option("none", ""), ...meta.fields.map((f) => new Option(f.label, f.name)));
       select.value = meta.fields.some((f) => f.name === keep) ? keep : "";
+      if (select.value) wanted = null; // a field asked for stays wanted until a slide lists it
       $("field-params").textContent = meta.params.sigma_um
         ? `${meta.params.bin_um} µm bins, Gaussian σ ${meta.params.sigma_um} µm, k ${meta.params.k} nearest for the excesses`
         : `${meta.params.bin_um} µm tiles, unsmoothed (the Phase 1 field: 50 µm bins, σ 100 µm)`;

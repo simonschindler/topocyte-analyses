@@ -6,6 +6,7 @@ import { MatrixPanel } from "/static/matrix.js";
 import { PointsOverlay } from "/static/overlay.js";
 import { setupFields } from "/static/fields.js";
 import { setupReview } from "/static/review.js";
+import { setupScores } from "/static/scores.js";
 import { CLUSTERS, DENSITY, EXTRA_TYPES, PALETTE, colourScale, rgb } from "/static/palette.js";
 
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -22,10 +23,16 @@ const NONE = 15; // the code of a cell without a value (no Voronoi cell) when th
 const LOWEST = -3.4e38; // below every value: where a cell has none, and the threshold that hides nothing
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toLocaleString("en-US");
+// The address the page was opened with. Besides ?tissue=, it may hold the view: ?slide=<id>, the grid field
+// (layer=<name>&scale=cohort|slide&from=<p>&to=<p>) and the score controls (scores.js's SCORE_PARAMS). The page
+// keeps it up to date (writeUrl), so that a copied address opens the same view.
+const PARAMS = new URLSearchParams(window.location.search);
 // The tissue asked for in the address when the server shows tissue folders; without one, the server's first.
-const TISSUE = new URLSearchParams(window.location.search).get("tissue");
+const TISSUE = PARAMS.get("tissue");
 let fields = null; // the grid fields over the H&E (serve.py --fields)
 let review = null; // the review form (serve.py --review, opened with its token), else null
+let scores = null; // per-slide model scores and their controls (serve.py --scores), else null
+let restored = false; // the view in the address has been applied: from then on the page writes it back
 
 const state = {
   meta: null, // /api/meta
@@ -604,7 +611,8 @@ function slideLabel(s) {
   const order = s.review_order ? `#${s.review_order} · ` // the review queue's order (serve.py --review)
     : s.list_order ? `#${s.list_order} · ${s.list_group ? `${s.list_group} · ` : ""}` : ""; // serve.py --slides
   const done = review?.answered(s.slide_id) ? "✓ " : ""; // answered in the review form
-  return `${done}${order}${s.slide_id} · ${fmt(s.n_cells)} cells${s.pilot ? " · pilot" : ""}${s.wsi ? " · H&E" : ""}`;
+  const score = scores?.label(s.slide_id) ?? ""; // the chosen model's predicted stage and error
+  return `${score}${done}${order}${s.slide_id} · ${fmt(s.n_cells)} cells${s.pilot ? " · pilot" : ""}${s.wsi ? " · H&E" : ""}`;
 }
 
 // A slide's option in the list, with its GTEx pathology categories and notes as the tooltip.
@@ -615,6 +623,7 @@ function slideOption(s) {
 }
 
 function renderPathology(id) {
+  scores?.renderTable(id);
   const s = state.meta.slides.find((x) => x.slide_id === id);
   $("pathology").hidden = !s;
   if (!s) return;
@@ -631,12 +640,17 @@ function renderPathology(id) {
   review?.show(id);
 }
 
-function renderSlides() {
+// The slide list, filtered and, with scores, sorted; if the slide shown is filtered out, it opens ``prefer`` when that
+// is listed, else the first.
+function renderSlides(prefer = null) {
   const group = $("group").value;
   const onlyHne = $("hne-only").checked;
-  const slides = state.meta.slides.filter((s) => (!group || s.group === group) && (!onlyHne || s.wsi));
+  let slides = state.meta.slides.filter(
+    (s) => (!group || s.group === group) && (!onlyHne || s.wsi) && (!scores || scores.passes(s.slide_id)),
+  );
+  if (scores) slides = scores.sort(slides);
   const list = $("slides");
-  if (group || !state.meta.groups.length) {
+  if (group || !state.meta.groups.length || scores?.sorted()) { // a sorted list is one block
     list.replaceChildren(...slides.map(slideOption));
   } else {
     const blocks = state.meta.groups.map((g) => {
@@ -654,9 +668,26 @@ function renderSlides() {
   if (slides.some((s) => s.slide_id === state.slide)) {
     list.value = state.slide;
   } else {
-    list.value = slides[0].slide_id;
-    loadSlide(slides[0].slide_id);
+    const first = slides.find((s) => s.slide_id === prefer) ?? slides[0];
+    list.value = first.slide_id;
+    loadSlide(first.slide_id);
   }
+}
+
+// Write the view into the address (history.replaceState), keeping its other parameters (?tissue=, the review token).
+function writeUrl() {
+  if (!restored) return;
+  const params = new URLSearchParams(window.location.search);
+  const put = (key, value) => {
+    if (value === null || value === undefined || value === "") params.delete(key); else params.set(key, String(value));
+  };
+  put("slide", state.slide);
+  const field = fields?.getState() ?? {};
+  put("layer", field.layer);
+  for (const key of ["scale", "from", "to"]) put(key, field.layer ? field[key] : null);
+  for (const [key, value] of Object.entries(scores?.getState() ?? {})) put(key, value);
+  const query = params.toString();
+  history.replaceState(history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
 }
 
 // The per-cell codes of a layer: cluster labels, density bins, or type codes for types and classes.
@@ -1274,6 +1305,7 @@ function slideStatus(info) {
 
 async function loadSlide(id) {
   state.slide = id;
+  writeUrl();
   renderPathology(id);
   setStatus(`Loading ${id} …`);
   try {
@@ -1397,7 +1429,10 @@ async function init() {
     visibilityRatio: 0.2,
   });
   viewer.addHandler("update-viewport", updateScaleBar);
-  fields = setupFields({ viewer, url: withTissue, cellsCanvas: () => overlay?.canvas });
+  fields = setupFields({ viewer, url: withTissue, cellsCanvas: () => overlay?.canvas, onChange: writeUrl });
+  const fieldState = { layer: PARAMS.get("layer") ?? undefined, scale: PARAMS.get("scale") ?? undefined };
+  if (PARAMS.has("from") && PARAMS.has("to")) Object.assign(fieldState, { from: PARAMS.get("from"), to: PARAMS.get("to") });
+  fields.setState(fieldState); // the field is shown once the slide that lists it is open
   viewer.addHandler("resize", updateScaleBar);
   state.meta = await fetchOk(TISSUE ? `/api/meta?tissue=${encodeURIComponent(TISSUE)}` : "/api/meta")
     .then((r) => r.json());
@@ -1406,8 +1441,8 @@ async function init() {
   }
   renderTissue();
   renderGroups();
-  $("group").addEventListener("change", renderSlides);
-  $("hne-only").addEventListener("change", renderSlides);
+  $("group").addEventListener("change", () => renderSlides());
+  $("hne-only").addEventListener("change", () => renderSlides());
   $("slides").addEventListener("change", (event) => loadSlide(event.target.value));
   document.querySelectorAll("input[name=layer]").forEach((radio) => radio.addEventListener("change", () => {
     $("neighbourhood").hidden = !USES_NEIGHBOURS.includes(radio.value);
@@ -1512,9 +1547,21 @@ async function init() {
       if (option && s) option.text = slideLabel(s);
     },
   });
-  renderSlides();
+  scores = await setupScores({
+    url: withTissue,
+    onChange: () => {
+      renderSlides();
+      if (state.slide) scores.renderTable(state.slide); // the chosen model's row stands out
+      writeUrl();
+    },
+  });
+  scores?.setState(PARAMS);
+  const asked = PARAMS.get("slide"); // the address's slide comes before the review's next one
+  renderSlides(asked);
   const start = review?.firstUnanswered(); // the review starts where it was left
-  if (start && start !== state.slide) { $("slides").value = start; loadSlide(start); }
+  if (!asked && start && start !== state.slide) { $("slides").value = start; loadSlide(start); }
+  restored = true;
+  writeUrl();
   rescale(); // the colour menus as shown (a browser may restore them on reload), then the colours
   $("slides").focus();
 }

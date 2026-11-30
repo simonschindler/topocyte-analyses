@@ -1515,13 +1515,46 @@ def load_fieldref(folder: Path | None, key: str) -> Path | None:
     return path if path.parent == refs and path.is_file() else None
 
 
+SCORE_COLUMNS = ["slide", "variant", "run", "model", "stage", "fold_r0", "pred_mean"]
+
+
+def load_scores(path: Path) -> pd.DataFrame:
+    """A per-slide model scores table (``--scores``; gtex-liver-topo-gnn/togl_scores.py writes one): a row per slide
+    and model with its true stage, its fold in repeat 0 and its mean held-out prediction. ``ValueError`` without
+    those columns or with a slide and model twice."""
+    table = pd.read_csv(path, dtype={"slide": str, "variant": str, "run": str, "model": str})
+    lacking = [c for c in SCORE_COLUMNS if c not in table]
+    if lacking:
+        raise ValueError(f"{path} lacks the columns {', '.join(lacking)}")
+    if table.duplicated(["slide", "variant", "run", "model"]).any():
+        raise ValueError(f"{path} holds a slide and model twice")
+    return table[SCORE_COLUMNS]
+
+
+def scores_body(table: pd.DataFrame, shown) -> dict:
+    """/api/scores: the models (variant, run, model) and, per slide among ``shown``, its stage, fold_r0 and each
+    model's pred_mean under "<variant>/<run>/<model>". Slides not shown are left out."""
+    def number(x):
+        return None if pd.isna(x) else round(float(x), 4)
+
+    table = table[table["slide"].isin(list(shown))]
+    models = table[["variant", "run", "model"]].drop_duplicates()
+    rows: dict[str, dict] = {}
+    for r in table.itertuples(index=False):
+        row = rows.setdefault(r.slide, {"stage": number(r.stage), "fold_r0": None if pd.isna(r.fold_r0) else int(r.fold_r0)})
+        row[f"{r.variant}/{r.run}/{r.model}"] = number(r.pred_mean)
+    return {"models": models.to_dict("records"), "rows": rows}
+
+
 def make_handler(
     library: Library, store: review_store.ReviewStore | None = None, token: str | None = None,
-    fields_dir: Path | None = None,
+    fields_dir: Path | None = None, scores: pd.DataFrame | None = None,
 ) -> type[BaseHTTPRequestHandler]:
     """``store`` and ``token``: the review form (``--review``); its endpoints answer only requests that carry the
     token, which only the address printed at the start holds, since anyone on the machine reaches its ports.
-    ``fields_dir``: precomputed grid fields per slide (``--fields``), served as JSON and one PNG per field."""
+    ``fields_dir``: precomputed grid fields per slide (``--fields``), served as JSON and one PNG per field.
+    ``scores``: per-slide model scores (``--scores``, ``load_scores``) for /api/scores; without them it is a 404, and
+    the page hides its score controls."""
 
     class Handler(BaseHTTPRequestHandler):
         def review_allowed(self, query: dict[str, list[str]]) -> bool:
@@ -1649,6 +1682,10 @@ def make_handler(
                 if not parts[3].endswith(".png") or name not in names:
                     raise KeyError("/".join(parts))
                 self.send(HTTPStatus.OK, (fields_dir / parts[2] / f"{name}.png").read_bytes(), "image/png")
+            elif parts == ["api", "scores"]:
+                if scores is None:
+                    raise KeyError("no scores: start the server with --scores")
+                self.send(HTTPStatus.OK, json.dumps(scores_body(scores, cohort.by_id)).encode(), "application/json")
             elif len(parts) == 3 and parts[:2] == ["api", "fieldref"]:
                 path = load_fieldref(fields_dir, parts[2])
                 if path is None:
@@ -1706,6 +1743,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=Path,
         help="a folder of precomputed grid fields, <slide>/fields.json and <slide>/<field>.png, shown over the H&E",
     )
+    parser.add_argument(
+        "--scores",
+        type=Path,
+        help="a per-slide model scores CSV (gtex-liver-topo-gnn/togl_scores.py's out/scores.csv): the slide list's\n"
+        "predicted stage and error columns, score and fold filters, and the open slide's table of every model",
+    )
     parser.add_argument("--host", default="127.0.0.1", help="address to listen on (default: %(default)s)")
     parser.add_argument("--port", type=int, default=8765, help="port (default: %(default)s)")
     args = parser.parse_args(argv)
@@ -1738,6 +1781,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         args.fields = args.fields.expanduser()
         if not args.fields.is_dir():
             parser.error(f"--fields {args.fields} is not a folder")
+    if args.scores is not None:
+        args.scores = args.scores.expanduser()
+        if not args.scores.is_file():
+            parser.error(f"--scores {args.scores} is not a file")
     if args.wsi_dir is not None:
         args.wsi_dir = args.wsi_dir.expanduser()
         if not args.wsi_dir.is_dir():
@@ -1836,7 +1883,14 @@ def main(argv: list[str] | None = None) -> None:
             print(f"grid fields of {args.fields}: {n} of the {len(cohort.slides)} slides have them", flush=True)
         print_tissues(library, args.wsi_dir, args.colocalization_dir)
         print(f"opens {library.default} first; /?tissue=<slug> opens another, as the page's tissue menu does", flush=True)
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(library, store, token, args.fields))
+    scores = None
+    if args.scores is not None:
+        scores = load_scores(args.scores)
+        cohort = library.get(library.default, warm=False)
+        n = scores.loc[scores["slide"].isin(list(cohort.by_id)), "slide"].nunique()
+        n_models = len(scores.drop_duplicates(["variant", "run", "model"]))
+        print(f"scores of {args.scores}: {n_models} models, {n} of the {len(cohort.slides)} slides shown", flush=True)
+    server = ThreadingHTTPServer((args.host, args.port), make_handler(library, store, token, args.fields, scores))
     form = f"?review_token={token}" if token else ""
     print(f"open http://{args.host}:{args.port}/{form}  (Ctrl-C stops)", flush=True)
     try:

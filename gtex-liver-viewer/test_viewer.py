@@ -524,3 +524,58 @@ def test_field_png_served_unchanged_for_u16rg(tmp_path):
         assert status == 200 and json.loads(body)["fields"][0]["encoding"] == "u16rg"
     finally:
         stop()
+
+
+def write_scores(path):
+    rows = [
+        {"slide": s, "variant": v, "run": r, "model": m, "stage": stage, "fold_r0": fold, "pred_mean": p,
+         "pred_r0": p, "pred_r1": p, "pred_r2": p}
+        for s, stage, fold in (("S1", 0.0, 2), ("S2", 4.0, 0), ("OTHER", 1.0, 1))
+        for v, r, m, p in (("comp", "sym", "togl", stage + 0.5), ("fm", "oneway", "gfl_values", stage - 0.25))
+    ]
+    pd.DataFrame(rows).to_csv(path, index=False)
+
+
+def test_scores_api_omits_unknown_slides(tmp_path):
+    from types import SimpleNamespace
+
+    write_scores(tmp_path / "scores.csv")
+    scores = serve.load_scores(tmp_path / "scores.csv")
+    import threading
+    from http.server import ThreadingHTTPServer
+
+    cohort = SimpleNamespace(by_id={"S1": None, "S2": None, "S3": None})
+    library = SimpleNamespace(get=lambda tissue, warm=True: cohort)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), serve.make_handler(library, scores=scores))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        status, body = fetch(f"http://127.0.0.1:{server.server_address[1]}/api/scores?tissue=liver")
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert status == 200
+    got = json.loads(body)
+    assert got["models"] == [{"variant": "comp", "run": "sym", "model": "togl"},
+                             {"variant": "fm", "run": "oneway", "model": "gfl_values"}]
+    assert set(got["rows"]) == {"S1", "S2"}  # OTHER is not shown, S3 has no scores
+    assert got["rows"]["S1"] == {"stage": 0.0, "fold_r0": 2, "comp/sym/togl": 0.5, "fm/oneway/gfl_values": -0.25}
+    base, stop = field_server(None)  # no --scores: the page hides its score controls on the 404
+    try:
+        assert fetch(f"{base}/api/scores")[0] == 404
+    finally:
+        stop()
+
+
+def test_scores_option_must_be_a_file(tmp_path):
+    with pytest.raises(SystemExit):
+        serve.parse_args(["--scores", str(tmp_path / "missing.csv")])
+    with pytest.raises(SystemExit):
+        serve.parse_args(["--scores", str(tmp_path)])
+    write_scores(tmp_path / "scores.csv")
+    assert serve.parse_args(["--scores", str(tmp_path / "scores.csv")]).scores == tmp_path / "scores.csv"
+
+
+def test_load_scores_refuses_a_table_without_its_columns(tmp_path):
+    pd.DataFrame({"slide": ["S1"], "pred_mean": [1.0]}).to_csv(tmp_path / "bad.csv", index=False)
+    with pytest.raises(ValueError, match="variant"):
+        serve.load_scores(tmp_path / "bad.csv")
