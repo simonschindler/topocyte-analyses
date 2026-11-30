@@ -5,22 +5,24 @@
    "seconds": null,
    "n_seconds_missing": 1,
    "hardware": {
-    "cpu": 1
+    "unknown": 1
    },
    "source": {
     "wandb": 1
-   }
+   },
+   "hours": null
   },
   "phase1b": {
    "n_runs": 1,
    "seconds": null,
    "n_seconds_missing": 1,
    "hardware": {
-    "cpu": 1
+    "unknown": 1
    },
    "source": {
     "wandb": 1
-   }
+   },
+   "hours": null
   },
   "togl-fm-sym": {
    "n_runs": 180,
@@ -32,7 +34,8 @@
    },
    "source": {
     "log": 180
-   }
+   },
+   "hours": 23.9844
   },
   "togl-fm": {
    "n_runs": 120,
@@ -43,19 +46,21 @@
    },
    "source": {
     "log": 120
-   }
+   },
+   "hours": 3.2944
   },
   "togl-minimal-sym": {
-   "n_runs": 179,
-   "seconds": 92080.8,
+   "n_runs": 180,
+   "seconds": 95673.5,
    "n_seconds_missing": 0,
    "hardware": {
     "NVIDIA L4": 157,
-    "cpu": 22
+    "cpu": 23
    },
    "source": {
-    "log": 179
-   }
+    "log": 180
+   },
+   "hours": 26.576
   },
   "togl-minimal": {
    "n_runs": 120,
@@ -67,18 +72,580 @@
    },
    "source": {
     "log": 120
+   },
+   "hours": 13.4742
+  }
+ },
+ "_by_model": {
+  "phase1": {
+   "phase1-cubical-sui-fraction": {
+    "n_runs": 1,
+    "seconds": null,
+    "n_seconds_missing": 1,
+    "hardware": {
+     "unknown": 1
+    },
+    "source": {
+     "wandb": 1
+    },
+    "hours": null,
+    "job_ids": "13938107"
+   }
+  },
+  "phase1b": {
+   "phase1b-omiclip-scar-ensemble": {
+    "n_runs": 1,
+    "seconds": null,
+    "n_seconds_missing": 1,
+    "hardware": {
+     "unknown": 1
+    },
+    "source": {
+     "wandb": 1
+    },
+    "hours": null,
+    "job_ids": "13938477"
+   }
+  },
+  "togl-fm": {
+   "control": {
+    "n_runs": 15,
+    "seconds": 804.1,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.2234,
+    "job_ids": "13942016"
+   },
+   "control_regstrong": {
+    "n_runs": 15,
+    "seconds": 993.7,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.276,
+    "job_ids": "13942149"
+   },
+   "control_regv2": {
+    "n_runs": 15,
+    "seconds": 1143.6,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.3177,
+    "job_ids": "13944842"
+   },
+   "gin": {
+    "n_runs": 15,
+    "seconds": 711.4,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.1976,
+    "job_ids": "13942016"
+   },
+   "togl": {
+    "n_runs": 15,
+    "seconds": 1749.6,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.486,
+    "job_ids": "13942016"
+   },
+   "togl_regstrong": {
+    "n_runs": 15,
+    "seconds": 2068.2,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.5745,
+    "job_ids": "13942149"
+   },
+   "togl_regv2": {
+    "n_runs": 15,
+    "seconds": 2314.6,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.6429,
+    "job_ids": "13944842"
+   },
+   "togl_regweak": {
+    "n_runs": 15,
+    "seconds": 2074.6,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.5763,
+    "job_ids": "13942149"
+   }
+  },
+  "togl-fm-sym": {
+   "control": {
+    "n_runs": 15,
+    "seconds": 950.9,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.2641,
+    "job_ids": "13945425"
+   },
+   "control_regstrong": {
+    "n_runs": 15,
+    "seconds": 1172.6,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.3257,
+    "job_ids": "13945425"
+   },
+   "control_regv2": {
+    "n_runs": 15,
+    "seconds": 1303.6,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.3621,
+    "job_ids": "13945426"
+   },
+   "gfl": {
+    "n_runs": 15,
+    "seconds": 3532.4,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.9812,
+    "job_ids": "13945684"
+   },
+   "gfl_h01": {
+    "n_runs": 15,
+    "seconds": 39253.1,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "cpu": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 10.9036,
+    "job_ids": "13946447"
+   },
+   "gfl_h1": {
+    "n_runs": 15,
+    "seconds": 24202.8,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "cpu": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 6.723,
+    "job_ids": "13946447"
+   },
+   "gfl_values": {
+    "n_runs": 15,
+    "seconds": 3704.2,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 1.0289,
+    "job_ids": "13945684"
+   },
+   "gin": {
+    "n_runs": 15,
+    "seconds": 857.5,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.2382,
+    "job_ids": "13945425"
+   },
+   "togl": {
+    "n_runs": 15,
+    "seconds": 2565.1,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.7125,
+    "job_ids": "13945425"
+   },
+   "togl_regstrong": {
+    "n_runs": 15,
+    "seconds": 2876.1,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.7989,
+    "job_ids": "13945425"
+   },
+   "togl_regv2": {
+    "n_runs": 15,
+    "seconds": 3012.1,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.8367,
+    "job_ids": "13945426"
+   },
+   "togl_regweak": {
+    "n_runs": 15,
+    "seconds": 2913.6,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.8093,
+    "job_ids": "13945425"
+   }
+  },
+  "togl-minimal": {
+   "control": {
+    "n_runs": 15,
+    "seconds": 12302.5,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "cpu": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 3.4174,
+    "job_ids": "13941864"
+   },
+   "control_regstrong": {
+    "n_runs": 15,
+    "seconds": 1263.9,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.3511,
+    "job_ids": "13942147"
+   },
+   "control_regv2": {
+    "n_runs": 15,
+    "seconds": 1374.1,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.3817,
+    "job_ids": "13944841"
+   },
+   "gin": {
+    "n_runs": 15,
+    "seconds": 9978.0,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "cpu": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 2.7717,
+    "job_ids": "13941864"
+   },
+   "togl": {
+    "n_runs": 15,
+    "seconds": 14253.1,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "cpu": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 3.9592,
+    "job_ids": "13941864"
+   },
+   "togl_regstrong": {
+    "n_runs": 15,
+    "seconds": 2970.6,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.8252,
+    "job_ids": "13942147"
+   },
+   "togl_regv2": {
+    "n_runs": 15,
+    "seconds": 3385.3,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.9404,
+    "job_ids": "13944841"
+   },
+   "togl_regweak": {
+    "n_runs": 15,
+    "seconds": 2979.8,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.8277,
+    "job_ids": "13942147"
+   }
+  },
+  "togl-minimal-sym": {
+   "control": {
+    "n_runs": 15,
+    "seconds": 1241.6,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.3449,
+    "job_ids": "13945423"
+   },
+   "control_regstrong": {
+    "n_runs": 15,
+    "seconds": 1515.7,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.421,
+    "job_ids": "13945423"
+   },
+   "control_regv2": {
+    "n_runs": 15,
+    "seconds": 1598.4,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.444,
+    "job_ids": "13945424"
+   },
+   "gfl": {
+    "n_runs": 15,
+    "seconds": 4860.9,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 1.3502,
+    "job_ids": "13945683"
+   },
+   "gfl_h01": {
+    "n_runs": 15,
+    "seconds": 34460.3,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 7,
+     "cpu": 8
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 9.5723,
+    "job_ids": "13945943, 13946446, 13946465"
+   },
+   "gfl_h1": {
+    "n_runs": 15,
+    "seconds": 30028.2,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "cpu": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 8.3412,
+    "job_ids": "13946446"
+   },
+   "gfl_values": {
+    "n_runs": 15,
+    "seconds": 5104.4,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 1.4179,
+    "job_ids": "13945683"
+   },
+   "gin": {
+    "n_runs": 15,
+    "seconds": 1101.7,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 0.306,
+    "job_ids": "13945423"
+   },
+   "togl": {
+    "n_runs": 15,
+    "seconds": 3625.6,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 1.0071,
+    "job_ids": "13945423"
+   },
+   "togl_regstrong": {
+    "n_runs": 15,
+    "seconds": 4017.1,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 1.1159,
+    "job_ids": "13945423"
+   },
+   "togl_regv2": {
+    "n_runs": 15,
+    "seconds": 4102.5,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 1.1396,
+    "job_ids": "13945424"
+   },
+   "togl_regweak": {
+    "n_runs": 15,
+    "seconds": 4017.0,
+    "n_seconds_missing": 0,
+    "hardware": {
+     "NVIDIA L4": 15
+    },
+    "source": {
+     "log": 15
+    },
+    "hours": 1.1158,
+    "job_ids": "13945423"
    }
   }
  },
  "phase1/phase1-cubical-sui-fraction/r0/f0": {
   "job_id": "13938107",
-  "hardware": "cpu",
+  "hardware": null,
   "seconds": null,
   "source": "wandb"
  },
  "phase1b/phase1b-omiclip-scar-ensemble/r0/f0": {
   "job_id": "13938477",
-  "hardware": "cpu",
+  "hardware": null,
   "seconds": null,
   "source": "wandb"
  },
@@ -2282,6 +2849,12 @@
   "job_id": "13945943_6",
   "hardware": "NVIDIA L4",
   "seconds": 553.6930572986603,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r1/f2": {
+  "job_id": "13946465_7",
+  "hardware": "cpu",
+  "seconds": 3592.6456677913666,
   "source": "log"
  },
  "togl-minimal-sym/gfl_h01/r1/f3": {

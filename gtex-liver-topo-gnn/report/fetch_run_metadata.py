@@ -6,7 +6,7 @@
 Keys: "<run group>/<model>/r<k>/f<f>", run group in togl-minimal, togl-fm, togl-minimal-sym, togl-fm-sym, phase1,
 phase1b. Values: {"job_id", "hardware", "seconds", "source": "log"|"wandb"} (null where unknown). Runs without a
 record are absent; the report renders them as "not recorded". "_summary" holds, per run group, the number of runs,
-summed seconds and hardware counts.
+summed seconds and hours and hardware counts; "_by_model" the same per run group and model, plus the job IDs.
 
 Sources, in order of precedence:
 1. Training logs logs/<prefix>_<job>_<task>.out: JSON lines with model, repeat, fold, seconds, gpu (togl_train.py).
@@ -15,7 +15,7 @@ Sources, in order of precedence:
    a fold model for its filtrations and are not benchmark runs; they are skipped. When one run appears in several
    logs, the latest job wins (a rerun supersedes).
 2. W&B runs (project $WANDB_PROJECT, entity $WANDB_ENTITY or the key's default), finished runs only:
-   name "<model>-r<k>-f<f>", summary.runtime_s, metadata.gpu (else "cpu"), metadata.slurm array/job ids. Phase 1 and
+   name "<model>-r<k>-f<f>", summary.runtime_s, metadata.gpu (null if absent: no GPU recorded does not prove a CPU run), metadata.slurm array/job ids. Phase 1 and
    1b log one summary run each (group gtex-liver-topo-gnn, job_type phase1-*/phase1b-*), stored as
    "phase1|phase1b/<run name>/r0/f0"; they carry no runtime_s (their W&B runtime is the logging script's).
 Only the four fields above are stored: no slide, donor or config fields.
@@ -122,7 +122,7 @@ def from_wandb(skip=()):
             continue
         md = r.metadata or {}
         sec = r.summary.get("runtime_s")
-        rec = {"job_id": _job_id(md), "hardware": md.get("gpu") or "cpu",
+        rec = {"job_id": _job_id(md), "hardware": md.get("gpu"),  # null when W&B recorded no GPU: CPU is not proven
                "seconds": float(sec) if isinstance(sec, (int, float)) else None, "source": "wandb"}
         if key in found and found[key][0] > r.created_at:
             continue
@@ -135,7 +135,22 @@ def merge(log_recs, wandb_recs):
     return {**wandb_recs, **log_recs}
 
 
-def summarise(recs):
+def summarise(recs, by_model=False):
+    """Per run group (by_model: per run group and model, as {group: {model: ...}}): number of runs, summed seconds
+    and hours (null when no run of it has seconds), how many lack seconds, hardware counts (null hardware counted as
+    "unknown"), sources and, by model, the Slurm array job IDs (comma-separated, sorted)."""
+    if by_model:
+        groups = {}
+        for key, v in recs.items():
+            g, m = key.split("/")[:2]
+            groups.setdefault(g, {}).setdefault(m, {})[key] = v
+        out = {g: {m: summarise(r)[g] for m, r in sorted(ms.items())} for g, ms in sorted(groups.items())}
+        for g, ms in out.items():
+            for m, s in ms.items():
+                jobs = {str(v["job_id"]).split("_")[0] for k, v in recs.items()
+                        if k.split("/")[:2] == [g, m] and v.get("job_id")}
+                s["job_ids"] = ", ".join(sorted(jobs, key=int)) if jobs else None
+        return out
     out = {}
     for key, v in sorted(recs.items()):
         g = key.split("/", 1)[0]
@@ -150,6 +165,7 @@ def summarise(recs):
         s["source"][v["source"]] += 1
     for s in out.values():
         s["seconds"] = round(s["seconds"], 1) if s["n_seconds_missing"] < s["n_runs"] else None  # none recorded
+        s["hours"] = round(s["seconds"] / 3600, 4) if s["seconds"] is not None else None
         s["hardware"], s["source"] = dict(s["hardware"]), dict(s["source"])
     return out
 
@@ -164,7 +180,7 @@ def main(argv=None):
     recs = merge(logs, wb)
     allowed = {"job_id", "hardware", "seconds", "source"}
     assert all(set(v) == allowed for v in recs.values())
-    data = {"_summary": summarise(recs), **dict(sorted(recs.items()))}
+    data = {"_summary": summarise(recs), "_by_model": summarise(recs, by_model=True), **dict(sorted(recs.items()))}
     a.out.write_text(json.dumps(data, indent=1) + "\n")
     print(f"logs: {len(logs)} runs; wandb: {len(wb)} finished runs not in the logs; merged: {len(recs)} -> {a.out}")
     print("wandb run states:", dict(sorted(states.items())))
