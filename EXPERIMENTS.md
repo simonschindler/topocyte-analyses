@@ -3,7 +3,8 @@
 A self-contained recap of every study in this repository up to 2026-11-25, for a
 reader who has not met the project before. Each study's own folder has the full
 detail: a README with the commands, `progress.md` with every decision in the
-order it was made, and a `report.html` with the figures (kept out of git).
+order it was made, and a `report.html` with the figures (kept out of git, except for
+the topology GNN study, whose two reports are committed).
 
 ## The question behind all of it
 
@@ -139,6 +140,7 @@ The local studies take the closed disc of radius **150 µm** around each cell
 | 2026-11-23 | [gtex-liver-emeans-neighbourhoods](gtex-liver-emeans-neighbourhoods/README.md) | descriptive | every cell's neighbourhood clustered; three broad types |
 | 2026-11-23 | [gtex-liver-class-curves-fpca](gtex-liver-class-curves-fpca/README.md) | verdict and holdout | the fPCA of each class's density curve does not beat D+C: level by the rule, below it in every repeat |
 | 2026-11-24/25 | [betti-fpca-regression-benchmark](betti-fpca-regression-benchmark/README.md) | verdict | outside the liver: regression on Betti-curve fPCA scores is below a persistence-diagram kernel on all three of that kernel's published tasks |
+| 2026-11-27 to 30 | [gtex-liver-topo-gnn](gtex-liver-topo-gnn/README.md) | verdict (Phase 1), exploratory (Phase 2) | [Phase 0, 1 and 1b report](gtex-liver-topo-gnn/report_phase1.html): fixed persistent homology of a scar-proxy field is NO-GO against composition controls; [Phase 2 report](gtex-liver-topo-gnn/report_phase2.html): learned filtrations (TOGL, GFL) are exploratory, mostly within noise of their matched controls |
 | 2026-11-18 | [gtex-graphcode-gnn](gtex-graphcode-gnn/README.md) | planned | design and related-work survey only |
 
 "Verdict" studies fixed their decision rule before seeing any result;
@@ -755,7 +757,8 @@ shown added value here, not that it cannot.
   - a README giving the run order and the topocyte commit used;
   - `progress.md`, the ledger of every ruling and result;
   - `verify_results.py` and `build_report.py`.
-- **Not in git:** large outputs (`*.npz`, `*.npy`, reports and logs). The
+- **Not in git:** large outputs (`*.npz`, `*.npy`, reports and logs), except the two
+  self-contained reports of gtex-liver-topo-gnn, which are committed. The
   scripts regenerate them, except where a study's README says that its holdout
   was scored once and its outputs are the kept copy (study 7); the copies the
   reports were built from stay on Simon's machine and go to Zenodo at

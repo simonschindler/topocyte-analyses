@@ -337,6 +337,41 @@ above every threshold.
   (`kmeans_check.json`) the note says by how much. A set and k is read from its
   file on first use; the last three stay in memory (63 MB each).
 
+## Value layers, scaling, scores and the address
+
+These belong to the topology GNN study
+([gtex-liver-topo-gnn](../gtex-liver-topo-gnn/README.md)), which starts the viewer with `--slides`, `--fields` and
+`--scores`. All of it is read only.
+
+- **Value layers (`--fields DIR`).** A field layer written by `gtex-liver-topo-gnn/field_layers.py` is a PNG that holds
+  each grid bin's value, not a colour: a 16-bit code q (0 to 65534) split over RGBA8, R = q >> 8, G = q & 255, and
+  A = 0 where the bin has no data. The page decodes the values (`lo + (hi - lo) q / 65534`) and colours them, so the
+  colour range and map can change without a new image. `scaling.js` does the arithmetic and `field_layers.py` has its
+  twin (`scale_range`); the two must agree.
+- **Reference percentiles.** A layer's `ref` names `DIR/ref/<key>.json`, the percentiles 0 to 100 of the cohort's values
+  (for a model's layer, of the slides the fold model did not train on), which the server hands out as
+  `/api/fieldref/<key>` (404 when the sidecar is missing; the *cohort* choice is then disabled and the slide's own scale remains).
+- **Scaling.** The *Colours by* menu chooses *cohort* (the reference's percentiles, so that slides compare) or *slide*
+  (percentiles of this slide's own values). The *percentiles* and *to* boxes set the two ends as integers (default 2 and
+  98, from < to). A diverging layer is made symmetric: the range is [-m, m] with m the larger magnitude of its two ends,
+  so 0 sits in the middle of the map (RdBu_r by default). The *map* menu offers viridis, magma and RdBu_r.
+- **Scores (`--scores CSV`).** The CSV is `gtex-liver-topo-gnn/out/scores.csv` (`togl_scores.py`): one row per slide and
+  model with the true stage, the fold the slide was held out in (repeat 0) and the mean held-out prediction. The server
+  answers `/api/scores` (404 without the option; the page then shows no score controls). The page then has a model
+  chooser, the predicted stage and error (prediction less stage) in the slide list, a table of every model's
+  prediction for the open slide, and filters: true stage, `fold_r0`, predicted-stage range, error range, and the
+  disagreement of two models (the absolute difference of their predictions at least a value). The list sorts by
+  predicted stage or error, either way, or by absolute error. A slide without a score passes only when no score
+  filter is set and is listed last when sorted.
+- **Address.** The page writes its view into the address and reads it back at load: `?slide=<id>&layer=<field>&scale=cohort|slide&from=2&to=98`
+  (`layer`, `scale`, `from`, `to` only while a field layer shows), and the score controls `model`, `stage`, `fold`,
+  `pmin`, `pmax` (predicted range), `emin`, `emax` (error range), `da`, `db`, `dmin` (disagreement of models A and B)
+  and `sort` (`pred-asc`, `pred-desc`, `err-asc`, `err-desc`, `abs-desc`). Other parameters, `?tissue=` and the review
+  token, are kept. A link to a view is therefore the address in the browser.
+- **Starting it for the study.** `bash start_togl_fm_viewer.sh [RUN]` (port 8766, default RUN `togl_fm_sym`, passing
+  `--scores out/scores.csv` when it exists) and `bash start_phase1_viewer.sh` (port 8767, the Phase 1 display folder)
+  in `gtex-liver-topo-gnn/`.
+
 ## Other GTEx tissues
 
 `gtex-liver-cells` builds one AnnData per GTEx Portal tissue site, in the liver
