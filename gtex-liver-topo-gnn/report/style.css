@@ -104,3 +104,5 @@ p.note.superseded { color: var(--fail); border-left: 4px solid var(--fail); padd
 .map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 8px; }
 .map-grid figure { padding: 8px; gap: 4px; }
 .map-grid figcaption { font-size: 11px; line-height: 1.4; }
+.graph { font-weight: 600; }
+.not-computed { font-style: italic; }

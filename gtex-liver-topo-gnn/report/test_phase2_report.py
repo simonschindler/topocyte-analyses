@@ -201,3 +201,35 @@ def test_superseded_labels_on_rendered_sections():
         assert f'<p class="note superseded">{SUP_TAG}' in body[:600]
         caps = re.findall(r"<(?:fig)?caption>(.*?)</(?:fig)?caption>", body, re.S)
         assert caps and all(SUP_TAG in c for c in caps)
+
+
+@needs_report
+def test_readings_name_their_graph():
+    """Every generated comparison line of a Reading list starts with its graph (review I1)."""
+    sections = _sections(REPORT.read_text(encoding="utf-8"))
+    for sid in [*SUPERSEDED, *CURRENT]:
+        body = sections[sid]
+        reading = body[body.index("<h3>Reading</h3>"):body.index("<h3>Known flaws</h3>")]
+        lines = re.findall(r"<li>(.*?)</li>", reading, re.S)
+        cmp_lines = [ln for ln in lines if "95% CI" in ln and "the CI" in ln and "one-way run" not in ln]
+        assert cmp_lines, sid
+        for ln in cmp_lines:
+            assert re.match(r'<span class="graph">(composition|Virchow2) graph:</span>', ln), (sid, ln[:100])
+
+
+@needs_report
+def test_verdict_table_is_complete():
+    """Section 0 lists each topological model against its control, GIN and ridge; reference rows; uncomputed pairs
+    say so; the GIN context sentence is there (review I2)."""
+    body = _sections(REPORT.read_text(encoding="utf-8"))["verdict"]
+    for f in ("out/togl_sym/results.json", "out/togl_fm_sym/results.json"):
+        for k in ("togl_regstrong_minus_gin", "togl_regv2_minus_gin", "control_minus_gin", "gfl_values_minus_gin",
+                  "gfl_h01_minus_gin", "gfl_h1_minus_gfl_values"):
+            assert f'data-src="{f}#paired.{k}.delta_spearman"' in body, (f, k)
+    rows = re.findall(r"<tr><td>(.*?)</td><td>(.*?)</td>", body, re.S)
+    labels = [r[0] for r in rows]
+    assert sum("GFL H1 − GIN" in lab for lab in labels) == 2
+    for lab, cell in rows:
+        if "GFL H1 − GIN" in lab or "reg. v2 − ridge" in lab:
+            assert "not computed" in cell, lab
+    assert "<strong>Against GIN.</strong>" in body and "<em>reference:" in body

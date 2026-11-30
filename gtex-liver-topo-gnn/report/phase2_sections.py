@@ -310,16 +310,24 @@ def _status(criterion: str) -> str:
             f'<p><strong>Decision criterion.</strong> {criterion}</p>')
 
 
+GRAPH_OF = {R1C: "composition graph", RSC: "composition graph", R1F: "Virchow2 graph", RSF: "Virchow2 graph"}
+
+
+def _ci_phrase(w: str) -> str:
+    return "includes 0" if w == "includes 0" else ("lies " + w if w in ("above 0", "below 0") else w)
+
+
 def _parts_list(N, base, keys) -> list[str]:
-    """One generated sentence per comparison: Δ with CI and where the CI lies."""
+    """One generated sentence per comparison, prefixed with its graph: Δ with CI and where the CI lies."""
     out = []
+    g = GRAPH_OF.get(base, base.split("#")[0])
     for k in keys:
         s = base + f"paired.{k}"
         if N.value(s + ".delta_spearman") is None:
-            out.append(f"{_pair_label(k)}: {parts.missing_html()}.")
+            out.append(f'<span class="graph">{g}:</span> {_pair_label(k)}: {parts.missing_html()}.')
             continue
-        w = _ci_word(N, s)
-        out.append(f"{_pair_label(k)}: {_delta(N, base, k)}; the CI {'includes 0' if w == 'includes 0' else 'lies ' + w}.")
+        out.append(f'<span class="graph">{g}:</span> {_pair_label(k)}: {_delta(N, base, k)}; the CI '
+                   f"{_ci_phrase(_ci_word(N, s))}.")
     return out
 
 
@@ -356,60 +364,163 @@ def _direction(N, a_src, b_src) -> str:
 
 # --- 0. verdict ---------------------------------------------------------------------------------------------------
 
-VERDICT_PAIRS = [
-    ("togl_minus_control", "TOGL − capacity control"), ("togl_minus_gin", "TOGL − GIN"),
-    ("togl_regstrong_minus_control_regstrong", "TOGL reg. v1 − its control"),
-    ("togl_regv2_minus_control_regv2", "TOGL reg. v2 − its control"),
-    ("gfl_minus_gfl_values", "GFL H0 − values control"), ("gfl_minus_gin", "GFL H0 − GIN"),
-    ("gfl_h01_minus_gfl_values", "GFL H0+H1 − values control"), ("gfl_h1_minus_gfl_values", "GFL H1 − values control"),
-    ("gfl_h01_minus_gfl", "GFL H0+H1 − GFL H0"), ("gfl_h01_minus_gin", "GFL H0+H1 − GIN"),
-    ("togl_minus_ridge_composition_phase1", "TOGL − ridge (composition)"),
-    ("gfl_minus_ridge_composition_phase1", "GFL H0 − ridge (composition)"),
-    ("gfl_h01_minus_ridge_composition_phase1", "GFL H0+H1 − ridge (composition)"),
+# Section 0 rows: (key in results.json "paired", label, kind). kind: "control" = a topological model against its
+# matched control; "gin" / "ridge" = against a baseline; "h1" = H0+H1 against H0; "ref" = a control against GIN
+# (reference rows, not counted). A key togl_eval.py never computed renders as "not computed" (no eval rerun).
+VERDICT_ROWS = [
+    ("togl_minus_control", "TOGL − capacity control", "control"),
+    ("togl_minus_gin", "TOGL − GIN", "gin"),
+    ("togl_minus_ridge_composition_phase1", "TOGL − ridge (composition)", "ridge"),
+    ("togl_regweak_minus_control_regweak", "TOGL reg. v1 weak − its control", "notrained"),
+    ("togl_regweak_minus_gin", "TOGL reg. v1 weak − GIN", "gin"),
+    ("togl_regweak_minus_ridge_composition_phase1", "TOGL reg. v1 weak − ridge (composition)", "ridge"),
+    ("togl_regstrong_minus_control_regstrong", "TOGL reg. v1 strong − its control", "control"),
+    ("togl_regstrong_minus_gin", "TOGL reg. v1 strong − GIN", "gin"),
+    ("togl_regstrong_minus_ridge_composition_phase1", "TOGL reg. v1 strong − ridge (composition)", "ridge"),
+    ("togl_regv2_minus_control_regv2", "TOGL reg. v2 − its control", "control"),
+    ("togl_regv2_minus_gin", "TOGL reg. v2 − GIN", "gin"),
+    ("togl_regv2_minus_ridge_composition_phase1", "TOGL reg. v2 − ridge (composition)", "ridge"),
+    ("gfl_minus_gfl_values", "GFL H0 − values control", "control"),
+    ("gfl_minus_gin", "GFL H0 − GIN", "gin"),
+    ("gfl_minus_ridge_composition_phase1", "GFL H0 − ridge (composition)", "ridge"),
+    ("gfl_h01_minus_gfl_values", "GFL H0+H1 − values control", "control"),
+    ("gfl_h01_minus_gin", "GFL H0+H1 − GIN", "gin"),
+    ("gfl_h01_minus_ridge_composition_phase1", "GFL H0+H1 − ridge (composition)", "ridge"),
+    ("gfl_h01_minus_gfl", "GFL H0+H1 − GFL H0", "h1"),
+    ("gfl_h1_minus_gfl_values", "GFL H1 − values control", "control"),
+    ("gfl_h1_minus_gin", "GFL H1 − GIN", "gin"),
+    ("gfl_h1_minus_ridge_composition_phase1", "GFL H1 − ridge (composition)", "ridge"),
+    ("control_minus_gin", "reference: capacity control − GIN", "ref"),
+    ("gfl_values_minus_gin", "reference: GFL values control − GIN", "ref"),
+    ("gin_minus_ridge_composition_phase1", "reference: GIN − ridge (composition)", "ref"),
 ]
-VERDICT_FM_ONLY = [("togl_minus_ridge_fm_mean", "TOGL − ridge (Virchow2 mean)"),
-                   ("gfl_minus_ridge_fm_mean", "GFL H0 − ridge (Virchow2 mean)"),
-                   ("gfl_h01_minus_ridge_fm_mean", "GFL H0+H1 − ridge (Virchow2 mean)")]
+VERDICT_FM_ROWS = [
+    ("togl_minus_ridge_fm_mean", "TOGL − ridge (Virchow2 mean)", "ridge"),
+    ("togl_regweak_minus_ridge_fm_mean", "TOGL reg. v1 weak − ridge (Virchow2 mean)", "ridge"),
+    ("togl_regstrong_minus_ridge_fm_mean", "TOGL reg. v1 strong − ridge (Virchow2 mean)", "ridge"),
+    ("togl_regv2_minus_ridge_fm_mean", "TOGL reg. v2 − ridge (Virchow2 mean)", "ridge"),
+    ("gfl_minus_ridge_fm_mean", "GFL H0 − ridge (Virchow2 mean)", "ridge"),
+    ("gfl_h01_minus_ridge_fm_mean", "GFL H0+H1 − ridge (Virchow2 mean)", "ridge"),
+    ("gfl_h1_minus_ridge_fm_mean", "GFL H1 − ridge (Virchow2 mean)", "ridge"),
+    ("gin_minus_ridge_fm_mean", "reference: GIN − ridge (Virchow2 mean)", "ref"),
+]
+NOT_COMPUTED = ('<span class="missing not-computed">not computed</span> (no such pair in '
+                '<code>togl_eval.py</code>)')
+# For a model's gain over GIN: the control whose own gain over GIN puts it in context.
+GIN_CONTEXT = {"togl": "control_minus_gin", "togl_regweak": "control_minus_gin", "togl_regstrong": "control_minus_gin",
+               "togl_regv2": "control_minus_gin", "gfl": "gfl_values_minus_gin", "gfl_h01": "gfl_values_minus_gin",
+               "gfl_h1": "gfl_values_minus_gin"}
+CONTROL_OF = {"togl": "togl_minus_control", "togl_regstrong": "togl_regstrong_minus_control_regstrong",
+              "togl_regv2": "togl_regv2_minus_control_regv2", "gfl": "gfl_minus_gfl_values",
+              "gfl_h01": "gfl_h01_minus_gfl_values", "gfl_h1": "gfl_h1_minus_gfl_values"}
+
+
+def _gin_context(N, above) -> str:
+    """Generated: are all CIs above 0 against GIN, and does the matched control beat GIN by as much or more?"""
+    if not above:
+        return "No comparison in the tables has a CI above 0."
+    non_gin = [(b, k) for b, k in above if not k.endswith("_minus_gin")]
+    lines = []
+    as_much = 0
+    for b, k in above:
+        if not k.endswith("_minus_gin"):
+            continue
+        m = k[: -len("_minus_gin")]
+        ref = GIN_CONTEXT.get(m)
+        d = N.value(b + f"paired.{k}.delta_spearman")
+        rd = N.value(b + f"paired.{ref}.delta_spearman") if ref else None
+        g = GRAPH_OF[b]
+        line = f"{g}, {_pair_label(k)} {N(b + f'paired.{k}.delta_spearman', '{:+.3f}')}"
+        if rd is None:
+            lines.append(line + f"; the matched control against GIN is {parts.NOT_RECORDED}")
+            continue
+        more = rd >= d
+        as_much += more
+        line += (f"; {_pair_label(ref)} {N(b + f'paired.{ref}.delta_spearman', '{:+.3f}')} "
+                 f"({'as much or more' if more else 'less'})")
+        ck = CONTROL_OF.get(m)
+        if not more and ck and N.value(b + f"paired.{ck}.delta_spearman") is not None:
+            line += (f", but {_pair_label(ck)} is {N(b + f'paired.{ck}.delta_spearman', '{:+.3f}')} with a CI that "
+                     f"{_ci_phrase(_ci_word(N, b + f'paired.{ck}'))}")
+        lines.append(line)
+    n_gin = len(above) - len(non_gin)
+    head = (f"Every CI above 0 ({len(above)}) is against GIN." if not non_gin else
+            f"{n_gin} of the {len(above)} CIs above 0 are against GIN; the others: "
+            + ", ".join(f"{GRAPH_OF[b]}, {_pair_label(k)}" for b, k in non_gin) + ".")
+    tail = (" In each case the matched control without topology beats GIN by as much or more, so the gain over GIN "
+            "comes from the added layer or readout, not from persistence." if n_gin and as_much == n_gin else
+            f" In {as_much} of these {n_gin} cases the matched control without topology beats GIN by as much or more.")
+    return head + tail + " " + "; ".join(lines) + "."
 
 
 def verdict(ctx) -> str:
     N = _N(ctx)
     tables, charts = [], []
-    items = []
+    items = []  # (base, key, kind) of the computed, counted rows
     for v, base in (("comp", RSC), ("fm", RSF)):
-        pairs = VERDICT_PAIRS + (VERDICT_FM_ONLY if v == "fm" else [])
+        rows_def = VERDICT_ROWS + (VERDICT_FM_ROWS if v == "fm" else [])
         rows = []
-        for k, lab in pairs:
+        for k, lab, kind in rows_def:
             s = base + f"paired.{k}"
-            if N.value(s + ".delta_spearman") is None:
-                rows.append([lab, parts.missing_html(), "", ""])
+            lab_html = f"<em>{lab}</em>" if kind == "ref" else lab
+            if kind == "notrained":
+                rows.append([lab_html, '<span class="missing not-computed">no matched control</span> (only the strong '
+                             'v1 strength has a control model, <code>control_regstrong</code>)', "", ""])
                 continue
-            items.append((base, k))
-            rows.append([lab, N(s + ".delta_spearman", "{:+.3f}"),
+            if N.value(s + ".delta_spearman") is None:
+                rows.append([lab_html, NOT_COMPUTED, "", ""])
+                continue
+            if kind != "ref":
+                items.append((base, k, kind))
+            rows.append([lab_html, N(s + ".delta_spearman", "{:+.3f}"),
                          f"{N(s + '.ci.0', '{:+.3f}')} to {N(s + '.ci.1', '{:+.3f}')}", _ci_word(N, s)])
         tables.append(_tbl(["Comparison", "Δ Spearman", "95% CI", "CI"], rows,
                            f"{VARIANT[v]}, symmetrised edges ({base.split('#')[0]}): paired difference in the "
-                           "out-of-fold Spearman correlation with stage, mean over 3 repeats; bootstrap over slides."))
-        charts.append(_forest(N, [(lab, base + f"paired.{k}") for k, lab in pairs],
+                           "out-of-fold Spearman correlation with stage, mean over 3 repeats; bootstrap over slides. "
+                           "Rows in italics are reference rows (a control or GIN against a baseline) and are not "
+                           "counted below."))
+        charts.append(_forest(N, [(lab, base + f"paired.{k}") for k, lab, _ in rows_def],
                               f"Δ Spearman, {VARIANT[v]}",
-                              f"Forest plot of the table above ({base.split('#')[0]}); line = 95% bootstrap CI."))
-    c = _count_ci(N, items)
-    topo_items = [(b, k) for b, k in items if k in ("togl_minus_control", "togl_regstrong_minus_control_regstrong",
-                                                    "togl_regv2_minus_control_regv2", "gfl_minus_gfl_values",
-                                                    "gfl_h01_minus_gfl_values", "gfl_h1_minus_gfl_values")]
-    ct = _count_ci(N, topo_items)
-    ridge_items = [(b, k) for b, k in items if "_minus_ridge" in k]
-    cr = _count_ci(N, ridge_items)
+                              f"Forest plot of the computed rows of the table above ({base.split('#')[0]}); line = "
+                              "95% bootstrap CI."))
+    pairs = [(b, k) for b, k, _ in items]
+    c = _count_ci(N, pairs)
+    ct = _count_ci(N, [(b, k) for b, k, kind in items if kind == "control"])
+    cr = _count_ci(N, [(b, k) for b, k, kind in items if kind == "ridge"])
+    above = [(b, k) for b, k in pairs if _ci_word(N, b + f"paired.{k}") == "above 0"]
+    gin_ctx = _gin_context(N, above)
+    n_nc = sum(1 for v in ("comp", "fm") for k, _, kind in VERDICT_ROWS + (VERDICT_FM_ROWS if v == "fm" else [])
+               if kind not in ("ref", "notrained") and N.value(RES[(v, True)] + f"paired.{k}.delta_spearman") is None)
     if ct["above 0"] == 0 and cr["above 0"] == 0:
         meaning = ("On this cohort and this label, learned filtrations, fed back into the network (TOGL) or used as the "
                    "only input to the prediction (GFL), did not beat their matched controls without topology or "
-                   "connectivity in any comparison, nor the ridge baselines. This agrees with Phase 1 and 1b: "
-                   "composition carries the stage signal these models find.")
+                   "connectivity in any comparison, nor the ridge baselines. This is consistent with Phase 1 and 1b, "
+                   "and with composition carrying the stage signal these models find: a ridge regression on slide "
+                   f"composition reaches the same band (Spearman {N(RSC + 'metrics.ridge_composition_phase1.spearman.mean')}); "
+                   "Phase 2 ran no ablation that shows it directly.")
     else:
         meaning = (f"{ct['above 0']} of the {sum(ct.values())} comparisons with a matched control and "
                    f"{cr['above 0']} of the {sum(cr.values())} comparisons with a ridge baseline have a CI above 0; "
                    "without a consistent pattern across graphs and models and with this many uncorrected comparisons, "
                    "this is weak evidence for a gain from learned topology.")
+    # precision: the widest and narrowest matched-control CI, stage-0 share, AUROC ceiling
+    ctl = [(b, k) for b, k, kind in items if kind == "control"]
+    if ctl:
+        hi_b, hi_k = max(ctl, key=lambda bk: N.value(bk[0] + f"paired.{bk[1]}.ci.1"))
+        prec = (f"The comparisons are imprecise: the matched-control CIs reach up to "
+                f"{N(hi_b + f'paired.{hi_k}.ci.1', '{:+.3f}')} ({GRAPH_OF[hi_b]}, {_pair_label(hi_k)}, CI from "
+                f"{N(hi_b + f'paired.{hi_k}.ci.0', '{:+.3f}')}), so gains of a few hundredths of Spearman are not "
+                "excluded. ")
+    else:
+        prec = ""
+    au = [(b, m) for b in (RSC, RSF) for m in (N.value(b + "metrics") or {})]
+    au_lo = min(au, key=lambda bm: N.value(bm[0] + f"metrics.{bm[1]}.auroc_stage4_vs_0.mean"))
+    au_hi = max(au, key=lambda bm: N.value(bm[0] + f"metrics.{bm[1]}.auroc_stage4_vs_0.mean"))
+    prec += (f"Stage 0 dominates the cohort ({N(SCORES + 'count(variant=comp, run=sym, model=gin, stage=0.0)', '{:d}')} "
+             f"of {N(SCORES + 'count(variant=comp, run=sym, model=gin)', '{:d}')} slides), and the stage 4 vs 0 AUROC "
+             f"of every model lies between {N(au_lo[0] + f'metrics.{au_lo[1]}.auroc_stage4_vs_0.mean')} and "
+             f"{N(au_hi[0] + f'metrics.{au_hi[1]}.auroc_stage4_vs_0.mean')}, at the ceiling, so it cannot tell the "
+             "models apart; the Spearman correlation carries the comparison.")
     best = []
     for v, base in (("comp", RSC), ("fm", RSF)):
         ms = (N.value(base + "metrics") or {}).keys()
@@ -423,14 +534,17 @@ def verdict(ctx) -> str:
 slide-level readout of learned persistence diagrams, GFL) predicts the ordinal fibrosis stage better than the same
 network without persistence, on two graphs per slide: a 100 µm grid with cell-type composition, and a 112 µm tile
 graph with Virchow2 embeddings. All of Phase 2 ran after Phase 1 was NO-GO and is exploratory (section 1).</p>
-<p><strong>What came out.</strong> Across the {sum(c.values())} paired comparisons in the tables below (current,
-symmetrised runs), the 95% CI includes 0 in {c['includes 0']}, lies above 0 in {c['above 0']} and below 0 in
+<p><strong>What came out.</strong> Across the {sum(c.values())} computed paired comparisons of a topological
+model in the tables below (current, symmetrised runs; {n_nc} more rows were not computed by <code>togl_eval.py</code>
+and are marked so; reference rows not counted), the 95% CI includes 0 in {c['includes 0']}, lies above 0 in {c['above 0']} and below 0 in
 {c['below 0']}. For the {sum(ct.values())} comparisons of a topological model with its matched control (TOGL vs the
 capacity control, each regularised TOGL vs its control, each GFL model vs the values-only control), the CI includes 0
 in {ct['includes 0']}, lies above 0 in {ct['above 0']} and below 0 in {ct['below 0']}. These are many comparisons
 without correction, so single CIs off 0 are expected by chance. Mean Spearman correlations with stage lie in a narrow
 band: {'; '.join(best)}; a linear model on slide composition reaches
 {N(RSC + 'metrics.ridge_composition_phase1.spearman.mean')}.</p>
+<p><strong>Against GIN.</strong> {gin_ctx}</p>
+<p><strong>Precision.</strong> {prec}</p>
 <p><strong>What it means for the persistent-homology question.</strong> {meaning} It does not test the prompt's
 primary design (section 1), and the maps (sections 4 and 5) are the evidence for what the filtrations look at.</p>
 <h3>Summary: current (symmetrised) runs</h3>
@@ -771,8 +885,11 @@ per-column / per-row mean), and the dominant period of the column profile of the
                "Stripe check, one-way runs (out/togl_stripe_check.csv).", sup=True)}
 <p>The image column explains a median {N(ST1 + 'value(r2_col_median; set=togl_regv2)', '{:.2f}')} of the variance
 of the v2 maps, against {N(ST1 + 'value(r2_col_median; set=togl)', '{:.2f}')} for the unregularised maps and
-{N(ST1 + 'value(r2_col_median; set=PC1-4 raw)', '{:.2f}')} for the embedding PCs themselves, with a dominant period
-of {N(ST1 + 'value(period_median_um; set=togl_regv2)', '{:.0f}')} µm. Our reading, not tested further: the
+{N(ST1 + 'value(r2_col_median; set=PC1-4 raw)', '{:.2f}')} for the embedding PCs themselves. The median dominant
+period of the column profile is {N(ST1 + 'value(period_median_tiles; set=togl_regv2)', '{:.1f}')} tiles
+({N(ST1 + 'value(period_median_um; set=togl_regv2)', '{:.0f}')} µm), but the spread is wide: the upper quartile is
+{N(ST1 + 'value(period_q75_tiles; set=togl_regv2)', '{:.0f}')} tiles, so at least a quarter of the v2 maps have no
+short period. Our reading, not tested further: the
 regulariser rewards large smooth domains, and a weak column pattern in the tile embeddings (a scan-direction artefact,
 not tissue) is a cheap way to produce them.</p>
 <h3>Example maps: the 8 filtrations of TOGL + regulariser v2</h3>
@@ -822,6 +939,20 @@ def _shift(N) -> str:
             f"{up + down} model × graph pairs (table above): the fix changed single numbers in both directions.")
 
 
+def _did_not_hold(N) -> list[str]:
+    """Generated: one-way matched-control comparisons with a CI above 0, and what the same pair gave after the fix."""
+    out = []
+    for one, sym in ((R1C, RSC), (R1F, RSF)):
+        for k in ("togl_minus_control", "togl_regstrong_minus_control_regstrong", "togl_regv2_minus_control_regv2"):
+            if _ci_word(N, one + f"paired.{k}") != "above 0":
+                continue
+            w = _ci_word(N, sym + f"paired.{k}")
+            out.append(f"The one-way run's {GRAPH_OF[one]} {_pair_label(k)} had a CI above 0, "
+                       f"{_delta(N, one, k)}; after the fix it is {_delta(N, sym, k)}, and the CI {_ci_phrase(w)}"
+                       + (": the result did not survive the fix." if w != "above 0" else "."))
+    return out
+
+
 def exp_4_5(ctx) -> str:
     N = _N(ctx)
     keys = ["togl_minus_gin", "togl_minus_control", "control_minus_gin", "togl_minus_ridge_composition_phase1",
@@ -862,12 +993,19 @@ splits, seeds and settings; their numbers here supersede those of 4.1–4.4.</p>
 <h3>Stripe check, symmetrised</h3>
 {_stripe_table(N, STS, ["PC1-4 raw", "togl", "togl_regstrong", "togl_regv2"],
                "out/togl_stripe_check_sym.csv (GFL rows in 4.6 and 4.7).")}
-<h3>Example maps: the 8 TOGL filtrations, symmetrised</h3>
-{_maps(ctx, VS, [("Virchow2 graph (<code>fm_filt_*</code>)", _layers("fm_filt_")),
-                 ("Composition graph (<code>comp_filt_*</code>)", _layers("comp_filt_"))], start=SYM_START)}
+<h3>Example maps: the 8 filtrations, symmetrised</h3>
+{_maps(ctx, VS, [("Virchow2 graph, TOGL (<code>fm_filt_*</code>)", _layers("fm_filt_")),
+                 ("Composition graph, TOGL (<code>comp_filt_*</code>)", _layers("comp_filt_")),
+                 ("Virchow2 graph, TOGL + regulariser v2, symmetrised (<code>fm_regv2_filt_*</code>)",
+                  _layers("fm_regv2_filt_")),
+                 ("Virchow2 graph, TOGL + strong regulariser v1, symmetrised (<code>fm_reg_filt_*</code>)",
+                  _layers("fm_reg_filt_"))], start=SYM_START)}
+<p class="note">The composition-graph regularised maps of this rerun (<code>comp_reg_filt_*</code>,
+<code>comp_regv2_filt_*</code>) are in the viewer; they are left out here for size.</p>
 <h3>Reading</h3>
 {_ul(_parts_list(N, RSC, ["togl_minus_gin", "togl_minus_control"]) + _parts_list(N, RSF, ["togl_minus_gin", "togl_minus_control"]) + [
     _shift(N),
+    *_did_not_hold(N),
     _no_gain(N, [(b, k) for b in (RSC, RSF) for k in ("togl_minus_control", "togl_regstrong_minus_control_regstrong",
                                                       "togl_regv2_minus_control_regv2")],
              "TOGL (plain or regularised)", "its capacity control"),
@@ -890,6 +1028,17 @@ splits, seeds and settings; their numbers here supersede those of 4.1–4.4.</p>
          "out/togl_fm_sym/viewer/", "out/togl_stripe_check_sym.csv"], "togl-minimal-sym, togl-fm-sym")}
 {_runs_table(ctx, [(GROUP[(v, True)], m) for v in ("comp", "fm") for m in SYM_MODELS], "")}
 """
+
+
+def _gfl_room(N) -> str:
+    """Generated: a CI that includes 0 is no detected gain, and the upper CI limit bounds what is not excluded."""
+    ks = [(b, "gfl_minus_gfl_values") for b in (RSC, RSF) if N.value(b + "paired.gfl_minus_gfl_values.ci.1") is not None]
+    if not ks:
+        return parts.NOT_RECORDED
+    b, k = max(ks, key=lambda bk: N.value(bk[0] + f"paired.{bk[1]}.ci.1"))
+    return ("We detect no added value from the connectivity of the learned filtrations over the distribution of their "
+            "values; a CI that includes 0 is not proof of absence, and the upper CI limits leave room for gains up to "
+            f"{N(b + f'paired.{k}.ci.1', '{:+.3f}')} ({GRAPH_OF[b]}).")
 
 
 def exp_4_6(ctx) -> str:
@@ -926,8 +1075,7 @@ as in 4.5.</p>
 <h3>Reading</h3>
 {_ul(_parts_list(N, RSC, ["gfl_minus_gfl_values"]) + _parts_list(N, RSF, ["gfl_minus_gfl_values"]) + [
     _no_gain(N, [(RSC, "gfl_minus_gfl_values"), (RSF, "gfl_minus_gfl_values")], "GFL", "its key control"),
-    "Where GFL does not beat the values-only control, the connectivity of its learned filtrations adds nothing that "
-    "the distribution of their values does not already carry."])}
+    _gfl_room(N)])}
 <h3>Known flaws</h3>
 {_ul(["Dimension 0 only (H1 in 4.7).", "Many comparisons without correction."])}
 <h3>Reproduce</h3>
@@ -996,7 +1144,10 @@ first and rerun in the second, and <code>run_metadata.json</code> keeps the late
 and CPU runs need not give bit-identical results.</p>
 <h3>Results</h3>
 {tables}
-<h3>Stripes</h3>
+<h3>Domain metrics and stripes</h3>
+{"<p>Domain metrics: not computed for the H1 models (<code>out/togl_domain_metrics_sym.csv</code> has no "
+ "<code>gfl_h01</code> or <code>gfl_h1</code> rows).</p>" if not N.value(DMS + "count(model=gfl_h01)") else
+ _domain_table(N, DMS, [(v, "gfl_h01") for v in ("comp", "fm")], "out/togl_domain_metrics_sym.csv.")}
 {_stripe_table(N, STS, ["gfl", "gfl_h01"], "out/togl_stripe_check_sym.csv.")}
 <h3>Example maps: GFL with H0 + H1 (<code>gfl_h01</code>)</h3>
 {_maps(ctx, VS, [("Virchow2 filtrations (<code>fm_gflh1_filt_*</code>)", _layers("fm_gflh1_filt_")),
@@ -1054,8 +1205,11 @@ ROWS_5 = [  # (experiment, label, viewer folder, layer, superseded)
     ("4.4", "TOGL + reg. v2, Virchow2, one-way", V1F, "fm_regv2_filt_0", True),
     ("4.5", "TOGL, Virchow2, symmetrised", VS, "fm_filt_0", False),
     ("4.5", "TOGL, composition, symmetrised", VS, "comp_filt_0", False),
+    ("4.5", "TOGL + reg. v2, Virchow2, symmetrised", VS, "fm_regv2_filt_0", False),
     ("4.6", "GFL H0, Virchow2", VS, "fm_gfl_filt_0", False),
+    ("4.6", "GFL H0, composition", VS, "comp_gfl_filt_0", False),
     ("4.7", "GFL H0 + H1, Virchow2", VS, "fm_gflh1_filt_0", False),
+    ("4.7", "GFL H0 + H1, composition", VS, "comp_gflh1_filt_0", False),
     ("4.7", "GFL H0 + H1, Virchow2, enclosed regions", VS, "fm_gflh1_h1_0", False),
 ]
 
@@ -1085,17 +1239,22 @@ def maps(ctx) -> str:
     big = (N(big_src, "{:+.2f}") + f" ({parts.esc(big_src.split('#')[1])}, {big_src.split('/')[1]})" if big_src
            else parts.NOT_RECORDED)
     bv = abs(N.value(big_src)) if big_src else None
-    ct_reading = ("no Virchow2 filtration follows a single cell type closely, in either run; the filtrations are not "
-                  "re-expressions of one composition feature." if bv is not None and bv < 0.5 else
-                  "at least one filtration follows a cell type closely; see the viewer for which.")
+    ct_reading = ("below the |ρ| of 0.5 this report takes as \"follows closely\" (a threshold chosen for this "
+                  "sentence, not fixed in advance), so no Virchow2 filtration follows a single cell type closely, in "
+                  "either run; the filtrations are not re-expressions of one composition feature."
+                  if bv is not None and bv < 0.5 else
+                  "at or above the |ρ| of 0.5 this report takes as \"follows closely\" (a threshold chosen for this "
+                  "sentence), so at least one filtration follows a cell type closely; see the viewer for which.")
     return f"""
 <p>The full panel (<code>report/panel_phase2.csv</code>): 3 slides per stage drawn at random from the benchmark slides
 with seed {N('report/panel.py#SEED_PHASE2', '{:d}')} (<code>report/panel.py</code>) before any figure of this report was
 made; {N('report/panel_phase2.csv#count()', '{:d}')} slides. Per slide: the H&amp;E thumbnail, the fixed stromal +
 immune share of Phase 1 as reference (cohort scaling over all benchmark slides), and filtration 1 of each experiment's
 model (filtration 1 is shown for every experiment because it is the first, not because it looks best; all 8 are in the
-viewer). Learned layers use the cohort of slides held out by the same fold model. Figures of 4.1–4.4 are one-way-edge
-runs and labelled as superseded. Viewer: <code>{SYM_START}</code> (symmetrised) or
+viewer). Rows: 4.1 on the composition graph; 4.2–4.4 on the Virchow2 graph only (their composition-graph maps are in
+the experiment sections and the viewer); 4.5–4.7 on both graphs, with the v2-regularised Virchow2 maps of 4.5 and the
+H1 enclosed regions of 4.7. Learned layers use the cohort of slides held out by the same fold model. Figures of
+4.1–4.4 are one-way-edge runs and labelled as superseded. Viewer: <code>{SYM_START}</code> (symmetrised) or
 <code>{FM_ONE_WAY_START}</code> / <code>{COMP_ONE_WAY_START}</code> (one-way).</p>
 <p class="note">Filtrations have no fixed sign: a model can mark scar high or low, and filtration j of one fold model is
 unrelated to filtration j of another, so compare patterns, not colours, across slides of different folds.</p>
@@ -1138,7 +1297,8 @@ def known_issues(ctx) -> str:
         "<strong>Regulariser v1 was gamed</strong> by flat maps with pits (4.3, <code>togl_model.py</code>).",
         "<strong>The prompt's primary comparison and the stability analysis were not run</strong> (section 1); maps "
         "come from one fold model per slide.",
-        "<strong>No decision criterion was recorded</strong> for 4.3, 4.4, 4.5 and 4.7 (section 1).",
+        "<strong>No decision criterion was recorded</strong> for 4.3, 4.4 and 4.5; 4.7 has only the key control "
+        "carried over from 4.6 (section 1).",
         "<strong>Code provenance.</strong> The code as it was at run time was not recorded; the reproduce blocks cite the "
         "commit this report was built from and the settings that select each run.",
         "<strong><code>togl_report.md</code> is outdated</strong>: written after 4.1, it says the study may not use "
@@ -1206,6 +1366,7 @@ build time), GPU jobs <code>.venv-gpu</code>; pinned in <code>requirements.txt</
 ../gtex-liver-chromatic-domains/.venv/bin/python report/thumbnails.py   # once: H&amp;E thumbnails -> out/report_cache/
 sbatch report/fetch_run_metadata.sbatch      # once: report/run_metadata.json (training logs, then W&amp;B)
 sbatch togl_stripe_check.sbatch              # out/togl_stripe_check.csv, out/togl_stripe_check_sym.csv
+sbatch togl_scores.sbatch                    # out/scores.csv (stage counts; must include every complete model)
 sbatch report/build_report.sbatch phase2     # -> report_phase2.html; refuses while a model or export is incomplete</pre>
 <h3>Open the viewer on this report's layers</h3>
 <pre class="repro-cmd">cd gtex-liver-topo-gnn && bash start_togl_fm_viewer.sh            # symmetrised runs (4.5-4.7), port 8766
