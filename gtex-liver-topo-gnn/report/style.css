@@ -1,0 +1,87 @@
+/* Layout: a single reading column (lab report), wide tables scroll in their own boxes; one chart. */
+:root {
+  --ground: #f7f8f6;
+  --paper: #ffffff;
+  --ink: #1d2422;
+  --muted: #5b6763;
+  --rule: #d9dfdc;
+  --accent: #8a2f4f;      /* eosin-ish, for the statistic under test */
+  --baseline: #6f8f86;    /* the baselines */
+  --pass: #2f6b4a;
+  --fail: #9b3b2a;
+  --chip-pass: #e3f0e8;
+  --chip-fail: #f6e4df;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #141917; --paper: #1b2120; --ink: #e5ebe8; --muted: #9aa8a3; --rule: #2f3a37;
+    --accent: #e0839f; --baseline: #86aca1; --pass: #7fc79d; --fail: #ef9a86;
+    --chip-pass: #1f3a2b; --chip-fail: #45261f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #141917; --paper: #1b2120; --ink: #e5ebe8; --muted: #9aa8a3; --rule: #2f3a37;
+  --accent: #e0839f; --baseline: #86aca1; --pass: #7fc79d; --fail: #ef9a86;
+  --chip-pass: #1f3a2b; --chip-fail: #45261f;
+}
+body {
+  background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 5vw, 38px); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 22px; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 65ch; }
+section { display: flex; flex-direction: column; gap: 12px; }
+.verdict {
+  display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; background: var(--paper);
+  border: 1px solid var(--rule); border-left: 4px solid var(--fail); padding: 16px 18px;
+}
+.verdict strong { font-family: var(--font-mono); color: var(--fail); font-size: 15px; letter-spacing: 0.06em; }
+.table-box { overflow-x: auto; border: 1px solid var(--rule); background: var(--paper); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+tr:last-child td { border-bottom: none; }
+td.num, .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip { display: inline-block; font-family: var(--font-mono); font-size: 12px; padding: 1px 8px; border-radius: 3px; white-space: nowrap; }
+.chip.pass { background: var(--chip-pass); color: var(--pass); }
+.chip.fail { background: var(--chip-fail); color: var(--fail); }
+.chip.na { border: 1px solid var(--rule); color: var(--muted); }
+ul, ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+figure { margin: 0; background: var(--paper); border: 1px solid var(--rule); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+figcaption { font-size: 13px; color: var(--muted); }
+.chart { width: 100%; height: auto; display: block; }
+.chart text { font-family: var(--font-body); font-size: 12px; fill: var(--ink); }
+.chart .tick { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .chance { stroke: var(--muted); stroke-dasharray: 3 3; }
+.chart .bar-base { fill: var(--baseline); }
+.chart .bar-test { fill: var(--accent); }
+.chart .val { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.note { font-size: 14px; color: var(--muted); }
+code { font-family: var(--font-mono); font-size: 0.9em; }
+/* Added for the generated reports (report/parts.py): build stamp, map pairs, forest plots, reproduce blocks. */
+.stamp { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.stamp.dirty { color: var(--fail); }
+.map-pair { display: flex; flex-wrap: wrap; gap: 12px; }
+.map-pair > div { display: flex; flex-direction: column; gap: 4px; }
+.map-pair .scale-label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.map-pair .no-ref { font-size: 12px; color: var(--muted); border: 1px dashed var(--rule); padding: 8px; max-width: 240px; }
+img.map { image-rendering: pixelated; max-width: 100%; height: auto; display: block; }
+.chart .zero { stroke: var(--muted); stroke-width: 1; }
+.chart .ci { stroke: var(--accent); stroke-width: 2; }
+.chart .point { fill: var(--accent); }
+.repro dt { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+.repro dd { margin: 0 0 8px; font-size: 14px; }
+.repro pre { margin: 0; white-space: pre-wrap; font-family: var(--font-mono); font-size: 12px; }
+.missing { color: var(--fail); font-style: italic; }
+.stub { border: 1px dashed var(--rule); padding: 12px; color: var(--muted); }
