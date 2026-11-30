@@ -39,15 +39,30 @@ export function setupFields({ viewer, url, cellsCanvas }) {
   let layer = null; // the value layer shown: {spec, values, width, ref}
   let percentiles = [2, 98]; // the last valid pair of the percentile inputs
   let cmapOf = null; // the field whose default colour map the menu holds; a choice made then stays across slides
-  const refs = new Map(); // ref key -> promise of its sidecar, or null if the server has none
+  const refs = new Map(); // ref key -> promise of its sidecar (200), or of null (404: the server has none)
 
+  // A layer's cohort reference, or null without one. Only a 200 or a 404 is kept; a failed fetch or another status
+  // gives null now and is asked again the next time.
   function ref(key) {
     if (!refs.has(key)) {
-      refs.set(key, fetch(url(`/api/fieldref/${encodeURIComponent(key)}`))
-        .then((response) => (response.ok ? response.json() : null))
-        .catch(() => null));
+      const answer = fetch(url(`/api/fieldref/${encodeURIComponent(key)}`)).then((response) => {
+        if (response.ok) return response.json();
+        if (response.status === 404) return null;
+        throw new Error(`status ${response.status}`);
+      });
+      refs.set(key, answer);
+      answer.catch(() => {
+        if (refs.get(key) === answer) refs.delete(key);
+      });
     }
-    return refs.get(key);
+    return refs.get(key).catch(() => null);
+  }
+
+  // The note's text when a field could not be shown, if it is still the one asked for.
+  function failed(label, request) {
+    return (error) => {
+      if (request === shown) $("field-note").textContent = `${label}: could not be shown (${error?.message ?? error}).`;
+    };
   }
 
   function ends(stops, lo, hi) {
@@ -64,7 +79,7 @@ export function setupFields({ viewer, url, cellsCanvas }) {
   }
 
   // Put an image on the field's grid; it replaces the shown one once loaded, unless a later request came first.
-  function place(name, imageUrl, request, objectUrl = null) {
+  function place(name, label, imageUrl, request, objectUrl = null) {
     const spot = meta.layers?.[name] ?? meta; // a field on a grid of its own names it in "layers"
     viewer.addSimpleImage({
       url: imageUrl,
@@ -82,14 +97,22 @@ export function setupFields({ viewer, url, cellsCanvas }) {
           itemUrl = objectUrl;
         }
       },
+      error: (event) => {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        failed(label, request)(new Error(event?.message ?? "the image did not load"));
+      },
     });
   }
 
   // Colour the value layer by the scaling controls and show it.
-  async function paint() {
+  function paint() {
     if (!layer) return;
     const request = ++shown;
-    const { spec, values, ref: reference } = layer;
+    paintLayer(layer, request).catch(failed(layer.spec.label, request));
+  }
+
+  async function paintLayer(shownLayer, request) {
+    const { spec, values, ref: reference } = shownLayer;
     const mode = $("field-mode").value;
     const [from, to] = percentiles;
     const cmap = $("field-cmap").value;
@@ -100,12 +123,12 @@ export function setupFields({ viewer, url, cellsCanvas }) {
       + (spec.diverging ? ", widened to be even about 0" : "")
       + (reference ? `. Fold reference: ${spec.ref} (${reference.n_slides} slides).`
         : `. No cohort reference (${spec.ref ?? "none named"}) on the server.`);
-    const canvas = new OffscreenCanvas(layer.width, values.length / layer.width);
-    canvas.getContext("2d").putImageData(colourise(values, lo, hi, STOPS[cmap], layer.width), 0, 0);
+    const canvas = new OffscreenCanvas(shownLayer.width, values.length / shownLayer.width);
+    canvas.getContext("2d").putImageData(colourise(values, lo, hi, STOPS[cmap], shownLayer.width), 0, 0);
     const blob = await canvas.convertToBlob({ type: "image/png" });
     if (request !== shown) return;
     const objectUrl = URL.createObjectURL(blob);
-    place(spec.name, objectUrl, request, objectUrl);
+    place(spec.name, spec.label, objectUrl, request, objectUrl);
   }
 
   async function showValues(spec, id, request) {
@@ -143,7 +166,7 @@ export function setupFields({ viewer, url, cellsCanvas }) {
     if (!spec) return;
     if (spec.encoding === "u16rg") {
       $("field-note").textContent = `${spec.label}: loading…`;
-      showValues(spec, slide, request);
+      showValues(spec, slide, request).catch(failed(spec.label, request));
       return;
     }
     if (spec.encoding) {
@@ -153,7 +176,7 @@ export function setupFields({ viewer, url, cellsCanvas }) {
     ends(STOPS[spec.cmap] ?? STOPS.viridis, spec.lo, spec.hi);
     $("field-note").textContent = `${spec.label}; the colours span the same range on every development slide, `
       + "values beyond it take the end colours.";
-    place(name, url(`/api/fields/${encodeURIComponent(slide)}/${name}.png`), request);
+    place(name, spec.label, url(`/api/fields/${encodeURIComponent(slide)}/${name}.png`), request);
   }
 
   select.addEventListener("change", show);
