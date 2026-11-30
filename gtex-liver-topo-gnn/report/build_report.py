@@ -226,9 +226,13 @@ def build(phase: str, root: Path = STUDY, repo: Path = REPO, out: Path | None = 
     out = Path(out) if out else root / m["output"]
     tmp = out.with_name(out.name + ".tmp")
     tmp.write_text(html, encoding="utf-8")
+    try:
+        parts.check_size(tmp)  # before replacing: an over-limit build must not overwrite the last good report
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
     tmp.replace(out)
     print(f"wrote {out}; stamp: commit {st['commit']}, dirty {st['dirty']}")
-    parts.check_size(out)
     return out
 
 

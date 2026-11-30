@@ -1,6 +1,7 @@
 """Tests of the report builder parts (report/parts.py) and the build_report.py skeleton. Run from the study folder:
 .venv/bin/python -m pytest report/test_report_parts.py -q"""
 import base64
+import functools
 import json
 import re
 import subprocess
@@ -44,6 +45,7 @@ def test_stamp_marks_dirty_tree(tmp_path):
     (study / "out" / "results.json").write_text("{}")  # ignored output
     (tmp_path / "other.txt").write_text("changed, but outside the stamped folders\n")
     (study / "report_phase1.html").write_text("<html></html>")  # the report output itself is not code
+    (study / "report_phase1.html.tmp").write_text("<html>")  # nor its temporary file during a build
     assert parts.stamp(tmp_path)["dirty"] is False
 
     (study / "new.py").write_text("z = 1\n")  # untracked, not ignored
@@ -77,6 +79,11 @@ def test_missing_value_renders_not_recorded():
     t = parts.table(df, "Spearman", {"spearman": "{:.3f}"})
     assert "0.500" in t and "not recorded" in t and "<caption>Spearman</caption>" in t
 
+    for v in (pd.NA, np.float32("nan"), np.nan, float("inf"), pd.NaT):
+        assert "not recorded" in parts.reproduce_block({"seeds": v}).split("Seeds")[1].split("</dd>")[0]
+    t = parts.table(pd.DataFrame({"x": pd.array([1, pd.NA], dtype="Int64")}), "c")
+    assert t.count("not recorded") == 1
+
 
 def test_forest_svg_has_zero_line_and_one_row_per_comparison():
     rows = [
@@ -95,13 +102,19 @@ def test_forest_svg_has_zero_line_and_one_row_per_comparison():
     assert min(xs) < x0
 
 
-def _layer(tmp_path, values, name="fm_filt_0", diverging=False):
+def _layer(tmp_path, values, name="fm_filt_0", diverging=False, ref_arrays=None):
+    """A u16rg layer in <tmp>/viewer/GTEX-TEST-0001/ and, if ref_arrays, its fold-0 cohort sidecar; a fold-1
+    sidecar of the same layer name is always written, to show that map_pair cannot pick it up."""
     png, lo, hi = field_layers.encode(values)
-    slide_dir = tmp_path / "viewer" / "GTEX-TEST-0001"
+    viewer = tmp_path / "viewer"
+    slide_dir = viewer / "GTEX-TEST-0001"
     slide_dir.mkdir(parents=True)
     path = slide_dir / f"{name}.png"
     path.write_bytes(png)
     entry = field_layers.layer_entry(name, "Virchow2 TOGL filtration 1", "viridis", lo, hi, f"{name}__f0", diverging)
+    if ref_arrays is not None:
+        field_layers.write_ref(viewer, f"{name}__f0", "cohort: 101 slides of fold model 0", 101, ref_arrays)
+    field_layers.write_ref(viewer, f"{name}__f1", "cohort: 99 slides of fold model 1", 99, [np.ones((2, 2)) * 50])
     return path, entry
 
 
@@ -114,13 +127,11 @@ def test_map_pair_has_two_images_and_viewer_link(tmp_path):
     rng = np.random.default_rng(0)
     values = rng.normal(size=(40, 60))
     values[:10, :10] = np.nan
-    path, entry = _layer(tmp_path, values)
-    ref = {"label": "cohort: 101 slides of fold model 0", "n_slides": 101,
-           "percentiles": field_layers.ref_percentiles([values, values * 2])}
-    html = parts.map_pair(path, entry, ref, 30, stage=2, fold=0)
+    path, entry = _layer(tmp_path, values, ref_arrays=[values, values * 2])
+    html = parts.map_pair(path, entry, 30, stage=2, fold=0)
     assert html.count("<img") == 2
     assert "GTEX-TEST-0001" in html and "stage 2" in html and "fold 0" in html
-    assert "cohort: 101 slides of fold model 0" in html
+    assert "cohort: 101 slides of fold model 0" in html and "fold model 1" not in html
     links = re.findall(r'href="([^"]+)"', html)
     q = [parse_qs(urlparse(link.replace("&amp;", "&")).query) for link in links]
     assert {"slide": ["GTEX-TEST-0001"], "layer": ["fm_filt_0"], "scale": ["cohort"], "from": ["2"],
@@ -133,10 +144,11 @@ def test_map_pair_has_two_images_and_viewer_link(tmp_path):
 
 
 def test_map_pair_without_cohort_reference_shows_slide_scaling_only(tmp_path):
-    path, entry = _layer(tmp_path, np.arange(12.0).reshape(3, 4))
-    html = parts.map_pair(path, entry, None, 20)
+    path, entry = _layer(tmp_path, np.arange(12.0).reshape(3, 4))  # only the fold-1 sidecar exists
+    html = parts.map_pair(path, entry, 20, stage="<b>", fold="1&2")
     assert html.count("<img") == 1
-    assert "no cohort reference" in html
+    assert "no cohort reference" in html and "fold model 1" not in html
+    assert "<b>" not in html and "stage &lt;b&gt;" in html and "fold 1&amp;2 model" in html
 
 
 def test_viewer_link_format():
@@ -221,3 +233,14 @@ def test_phase1_skeleton_builds(tmp_path):
     assert 'class="stamp' in html
     for sec in build_report.manifest("phase1")["sections"]:
         assert f'id="{sec["id"]}"' in html
+
+
+def test_over_limit_build_keeps_the_last_good_report(tmp_path, monkeypatch):
+    out = tmp_path / "r.html"
+    out.write_text("last good report")
+    strict = functools.partial(parts.check_size, budget_mb=0, fail_mb=1e-6)
+    monkeypatch.setattr(build_report.parts, "check_size", strict)
+    with pytest.raises(RuntimeError):
+        build_report.build("phase1", out=out)
+    assert out.read_text() == "last good report"
+    assert not (tmp_path / "r.html.tmp").exists()

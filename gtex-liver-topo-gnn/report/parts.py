@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 import numpy as np
+import pandas as pd
 from matplotlib import colormaps
 from PIL import Image
 
@@ -27,7 +28,8 @@ NOT_RECORDED = "not recorded"
 PHASE2_BASE = "http://127.0.0.1:8766/"
 # Folders whose state the stamp vouches for, and outputs inside them that are not code (the reports themselves).
 STAMPED = ("gtex-liver-topo-gnn", "gtex-liver-viewer")
-NOT_CODE = (":(exclude,glob)gtex-liver-topo-gnn/report_phase*.html",)
+NOT_CODE = (":(exclude,glob)gtex-liver-topo-gnn/report_phase*.html",
+            ":(exclude,glob)gtex-liver-topo-gnn/report_phase*.html.tmp")
 
 
 def esc(x) -> str:
@@ -35,11 +37,12 @@ def esc(x) -> str:
 
 
 def _missing(v) -> bool:
-    if v is None:
+    """None, NaN of any float type, pd.NA / NaT, infinities, and empty strings or containers."""
+    if isinstance(v, (str, list, tuple, dict, set)):
+        return len(v) == 0
+    if v is None or (np.ndim(v) == 0 and pd.isna(v)):
         return True
-    if isinstance(v, float) and not np.isfinite(v):
-        return True
-    if isinstance(v, (str, list, tuple, dict, set)) and len(v) == 0:
+    if isinstance(v, (float, np.floating)) and not np.isfinite(v):
         return True
     return False
 
@@ -245,16 +248,18 @@ def _fmt(v) -> str:
     return f"{v:.4g}"
 
 
-def map_pair(layer_png_path, entry, ref, width_px, *, slide=None, stage=None, fold=None, base=PHASE2_BASE,
+def map_pair(layer_png_path, entry, width_px, *, slide=None, stage=None, fold=None, base=PHASE2_BASE,
              p_from=2, p_to=98) -> str:
     """Cohort-scaled and slide-scaled images of one viewer layer side by side, with a caption naming slide, stage,
     fold model, layer, reference and ranges, and viewer links for both scalings.
 
-    layer_png_path: <viewer>/<slide>/<name>.png (u16rg); entry: its fields.json entry; ref: the loaded ref sidecar
-    dict, or None when the layer has no cohort reference (then slide scaling only, said in the caption). slide
+    layer_png_path: <viewer>/<slide>/<name>.png (u16rg); entry: its fields.json entry. The cohort reference is the
+    sidecar <viewer>/ref/<entry["ref"]>.json of the same viewer folder (load_ref), so a layer cannot be paired with
+    another fold's reference; with no "ref" key or no sidecar, slide scaling only, said in the caption. slide
     defaults to the PNG's folder name. fold: the fold model (None for a fixed field, shown as "fixed field").
     """
     path = Path(layer_png_path)
+    ref = load_ref(path.parent.parent, entry["ref"]) if entry.get("ref") else None
     slide = slide or path.parent.name
     values = field_layers.decode(path.read_bytes(), float(entry["lo"]), float(entry["hi"]))
     cmap = _cmap_name(entry)
@@ -279,8 +284,8 @@ def map_pair(layer_png_path, entry, ref, width_px, *, slide=None, stage=None, fo
         f'{map_png(values, s_lo, s_hi, cmap, width_px, alt=f"{slide} {name} slide scaling")}'
         f'<a href="{esc(viewer_link(slide, name, "slide", base, p_from, p_to))}">view in viewer</a></div>')
     ranges.append(f"slide scaling: percentiles {p_from}–{p_to} of this slide = {_fmt(s_lo)} to {_fmt(s_hi)}")
-    stage_txt = f"stage {stage}" if stage is not None else f"stage {NOT_RECORDED}"
-    fold_txt = f"fold {fold} model" if fold is not None else "fixed field"
+    stage_txt = f"stage {esc(stage)}" if not _missing(stage) else f"stage {NOT_RECORDED}"
+    fold_txt = f"fold {esc(fold)} model" if not _missing(fold) else "fixed field"
     sym = " (symmetric around 0)" if div else ""
     caption = (f"{esc(slide)}, {stage_txt}, {fold_txt}. Layer {esc(entry.get('label') or name)} "
                f"(<code>{esc(name)}</code>, {esc(cmap)}{sym}). " + "; ".join(ranges) + ".")

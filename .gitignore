@@ -7,6 +7,8 @@
 !gtex-liver-viewer/static/*.html
 # ...and the topo-GNN study's committed reports.
 !gtex-liver-topo-gnn/report_phase*.html
+# (their temporary file during a build stays out; *.tmp below covers it too)
+gtex-liver-topo-gnn/report_phase*.html.tmp
 # Temporary files of the atomic writes (e.g. results/bars/<slide>.npz.tmp) after an interrupted run.
 *.tmp
 logs/
