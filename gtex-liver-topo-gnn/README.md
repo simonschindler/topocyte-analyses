@@ -46,8 +46,7 @@ bash start_togl_fm_viewer.sh [RUN]    # port 8766; RUN defaults to togl_fm_sym (
 bash start_phase1_viewer.sh           # port 8767; the Phase 1 display folder out/phase1/viewer
 ```
 
-Tunnel: on the login node run `share-port 8766` (or 8767), then run the command it prints on the laptop (for example
-`ssh -N -L 8767:/tmp/agent-sschindler/gtex-liver-topo-gnn/web/8767.sock d001.int.cemm.at`) and open
+Tunnel: run `share-port 8766` (or 8767) on the login node, then the command it prints on your laptop, and open
 http://127.0.0.1:8766/ (or 8767).
 
 ## Tests

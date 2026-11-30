@@ -111,7 +111,7 @@ UNIT_BINS = 10  # both values lie in [0, 1], coloured in bins of 0.1
 # type, in 11 bins of 0.2 around chance (0), and the Kullback-Leibler divergence in nats, in steps of KL_STEP.
 EXCESS_EDGES = np.array([-0.9, -0.7, -0.5, -0.3, -0.1, 0.1, 0.3, 0.5, 0.7, 0.9])
 KL_STEP = 0.25
-API = 4  # what /api/meta and the endpoints give; app.js refuses a server with another, as one started before an update
+API = 5  # what /api/meta and the endpoints give; app.js refuses a server with another, as one started before an update
 # Colocalization excess: fit_colocalization.py's cohort sums, which fix each pair's gain or loss scale per k.
 COLOCALIZATION = HERE / "results" / "colocalization_scale.json"
 COLOCALIZATION_NONE = len(EXCESS_EDGES) + 1  # the code of a cell without an estimate, after the 11 excess bins
@@ -852,6 +852,16 @@ def remember(cache: OrderedDict, key, value, size: int):
     return value
 
 
+
+LEGACY_PREDICTED = re.compile(r"\bpredicted (?=[-+]?\d)")
+
+
+def label_export_prediction(group: str) -> str:
+    """A slide list's group as shown: the TOGL renderers' older lists say "predicted x" for the export model's
+    prediction, which the page would confuse with the score column (the mean of three repeats); call it
+    "export model x" as the renderers now write it."""
+    return LEGACY_PREDICTED.sub("export model ", group)
+
 class Cohort:
     """The slide table, the cell types and small caches: cells, slide files, ball features and clusterings.
 
@@ -1001,6 +1011,7 @@ class Cohort:
         if table["slide"].duplicated().any():
             raise ValueError(f"{path} lists a slide twice")
         groups = table["group"] if "group" in table else pd.Series("", index=table.index)
+        groups = groups.map(label_export_prediction)
         missing = [s for s in table["slide"] if s not in self.by_id]
         shown = [(s, g) for s, g in zip(table["slide"], groups) if s in self.by_id]
         self.review = {s: {"list_order": i + 1, "list_of": len(shown), "list_group": g} for i, (s, g) in enumerate(shown)}

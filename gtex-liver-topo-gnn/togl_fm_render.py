@@ -192,7 +192,7 @@ def main() -> None:
                                                      "k": 0}, "fields": fields, "layers": layers}
         (folder / "fields.json").write_text(json.dumps(meta, indent=1, default=float))
         listing.append({"slide": slide, "stage": int(stage[slide]),
-                        "group": f"stage {int(stage[slide])} · fold {fold} · predicted {float(e['pred']):.1f}"})
+                        "group": f"stage {int(stage[slide])} · fold {fold} · export model {float(e['pred']):.1f}"})
     refs.write(OUT)  # pass 2: references, over every slide of each fold model
     lst = pd.DataFrame(listing).sort_values(["stage", "slide"], ascending=[False, True])
     lst[["slide", "group"]].to_csv(FM / "viewer_slides.csv", index=False)

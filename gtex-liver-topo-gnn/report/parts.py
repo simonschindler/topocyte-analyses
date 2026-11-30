@@ -15,7 +15,7 @@ import subprocess
 from datetime import datetime
 from io import BytesIO
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 import numpy as np
 import pandas as pd
@@ -249,7 +249,7 @@ def _fmt(v) -> str:
 
 
 def map_pair(layer_png_path, entry, width_px, *, slide=None, stage=None, fold=None, base=PHASE2_BASE,
-             p_from=2, p_to=98) -> str:
+             p_from=2, p_to=98, viewer_run=None, viewer_start=None) -> str:
     """Cohort-scaled and slide-scaled images of one viewer layer side by side, with a caption naming slide, stage,
     fold model, layer, reference and ranges, and viewer links for both scalings.
 
@@ -257,6 +257,9 @@ def map_pair(layer_png_path, entry, width_px, *, slide=None, stage=None, fold=No
     sidecar <viewer>/ref/<entry["ref"]>.json of the same viewer folder (load_ref), so a layer cannot be paired with
     another fold's reference; with no "ref" key or no sidecar, slide scaling only, said in the caption. slide
     defaults to the PNG's folder name. fold: the fold model (None for a fixed field, shown as "fixed field").
+    viewer_run / viewer_start: the run whose viewer the links need and the command that starts it; the link text
+    names the run and the caption the command, since a viewer started on another run serves a layer of the same name
+    from that run (or none).
     """
     path = Path(layer_png_path)
     ref = load_ref(path.parent.parent, entry["ref"]) if entry.get("ref") else None
@@ -266,13 +269,14 @@ def map_pair(layer_png_path, entry, width_px, *, slide=None, stage=None, fold=No
     div = bool(entry.get("diverging"))
     s_lo, s_hi = field_layers.scale_range(values, "slide", None, p_from, p_to, div)
     name = entry["name"]
+    link_text = f"view in viewer ({esc(viewer_run)})" if viewer_run else "view in viewer"
     blocks, ranges = [], []
     if ref is not None:
         c_lo, c_hi = field_layers.scale_range(values, "cohort", ref["percentiles"], p_from, p_to, div)
         blocks.append(
             f'<div><span class="scale-label">cohort scaling</span>'
             f'{map_png(values, c_lo, c_hi, cmap, width_px, alt=f"{slide} {name} cohort scaling")}'
-            f'<a href="{esc(viewer_link(slide, name, "cohort", base, p_from, p_to))}">view in viewer</a></div>')
+            f'<a href="{esc(viewer_link(slide, name, "cohort", base, p_from, p_to))}">{link_text}</a></div>')
         ranges.append(f"cohort scaling, reference “{esc(ref.get('label') or NOT_RECORDED)}”: percentiles "
                       f"{p_from}–{p_to} = {_fmt(c_lo)} to {_fmt(c_hi)}")
     else:
@@ -282,13 +286,17 @@ def map_pair(layer_png_path, entry, width_px, *, slide=None, stage=None, fold=No
     blocks.append(
         f'<div><span class="scale-label">slide scaling</span>'
         f'{map_png(values, s_lo, s_hi, cmap, width_px, alt=f"{slide} {name} slide scaling")}'
-        f'<a href="{esc(viewer_link(slide, name, "slide", base, p_from, p_to))}">view in viewer</a></div>')
+        f'<a href="{esc(viewer_link(slide, name, "slide", base, p_from, p_to))}">{link_text}</a></div>')
     ranges.append(f"slide scaling: percentiles {p_from}–{p_to} of this slide = {_fmt(s_lo)} to {_fmt(s_hi)}")
     stage_txt = f"stage {esc(stage)}" if not _missing(stage) else f"stage {NOT_RECORDED}"
     fold_txt = f"fold {esc(fold)} model" if not _missing(fold) else "fixed field"
     sym = " (symmetric around 0)" if div else ""
     caption = (f"{esc(slide)}, {stage_txt}, {fold_txt}. Layer {esc(entry.get('label') or name)} "
                f"(<code>{esc(name)}</code>, {esc(cmap)}{sym}). " + "; ".join(ranges) + ".")
+    if viewer_start:
+        port = urlparse(base).port
+        caption += (f" Viewer links: run {esc(viewer_run) + ', ' if viewer_run else ''}started with "
+                    f"<code>{esc(viewer_start)}</code>{f' (port {port})' if port else ''}.")
     return (f'<figure class="map-figure"><div class="map-pair">{"".join(blocks)}</div>'
             f"<figcaption>{caption}</figcaption></figure>")
 

@@ -127,7 +127,7 @@ def main() -> None:
                     "params": {"bin_um": tg.BIN_UM, "sigma_um": tg.SIGMA_UM, "k": 0}, "fields": fields}
             (folder / "fields.json").write_text(json.dumps(meta, indent=1))
             listing.append({"slide": slide, "stage": int(stage[slide]),
-                            "group": f"stage {int(stage[slide])} · fold {fold} · predicted {float(z['pred']):.1f}"})
+                            "group": f"stage {int(stage[slide])} · fold {fold} · export model {float(z['pred']):.1f}"})
     refs.write(OUT)  # pass 2: references, over every slide of each set
     lst = pd.DataFrame(listing).sort_values(["stage", "slide"], ascending=[False, True])
     lst[["slide", "group"]].to_csv(TOGL / "viewer_slides.csv", index=False)

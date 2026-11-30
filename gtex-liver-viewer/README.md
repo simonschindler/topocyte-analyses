@@ -86,7 +86,7 @@ on its own.
   when done.
 - **Tests.** `../gtex-liver-chromatic-domains/.venv/bin/python -m pytest -q -W error`
   runs `test_viewer.py`, `test_tissues.py` and `test_local_colocalization.py`:
-  106 tests on synthetic inputs, about 8 s.
+  119 tests on synthetic inputs, about 20 s.
 - **Colocalization scale.** The colocalization excess needs
   `results/colocalization_scale.json`, which `fit_colocalization.py` writes from
   every cohort cell (reading the cohort read only). With the same venv, from this
@@ -358,7 +358,9 @@ These belong to the topology GNN study
 - **Scores (`--scores CSV`).** The CSV is `gtex-liver-topo-gnn/out/scores.csv` (`togl_scores.py`): one row per slide and
   model with the true stage, the fold the slide was held out in (repeat 0) and the mean held-out prediction. The server
   answers `/api/scores` (404 without the option; the page then shows no score controls). The page then has a model
-  chooser, the predicted stage and error (prediction less stage) in the slide list, a table of every model's
+  chooser, the predicted stage and error (prediction less stage) in the slide list (shown as "mean x (±e)": the
+  mean over three repeats; a TOGL slide list's group value "export model x" is instead the prediction of the single
+  model whose maps are shown, and lists written before that label say "predicted x", which the server relabels), a table of every model's
   prediction for the open slide, and filters: true stage, `fold_r0`, predicted-stage range, error range, and the
   disagreement of two models (the absolute difference of their predictions at least a value). The list sorts by
   predicted stage or error, either way, or by absolute error. A slide without a score passes only when no score

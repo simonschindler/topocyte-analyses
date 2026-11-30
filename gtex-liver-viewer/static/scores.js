@@ -41,7 +41,8 @@ export async function setupScores({ url, onChange }) {
   for (const id of Object.values(SCORE_PARAMS)) $(id).addEventListener("change", onChange);
   $("scores").hidden = false;
   $("score-note").textContent = `${models.length} models, ${Object.keys(rows).length} of the shown slides scored. `
-    + "Predictions are the mean of three repeats, each slide predicted by the fold model that held it out.";
+    + "The list's \"mean\" is the prediction averaged over three repeats, each slide predicted by the fold model "
+    + "that held it out; \"export model\" in a slide's group is the one model whose maps are shown.";
 
   // The chosen model's pred and error on a slide, or null.
   function scored(id) {
@@ -101,7 +102,7 @@ export async function setupScores({ url, onChange }) {
     label(id) {
       if (!$("score-model").value) return "";
       const s = scored(id);
-      return s ? `${s.pred.toFixed(2)} (${signed(s.error)}) · ` : "– · ";
+      return s ? `mean ${s.pred.toFixed(2)} (${signed(s.error)}) · ` : "mean – · ";
     },
     // The open slide's table of every model's pred_mean against its true stage.
     renderTable(id) {

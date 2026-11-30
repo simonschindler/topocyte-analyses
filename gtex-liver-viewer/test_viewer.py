@@ -579,3 +579,23 @@ def test_load_scores_refuses_a_table_without_its_columns(tmp_path):
     pd.DataFrame({"slide": ["S1"], "pred_mean": [1.0]}).to_csv(tmp_path / "bad.csv", index=False)
     with pytest.raises(ValueError, match="variant"):
         serve.load_scores(tmp_path / "bad.csv")
+
+
+def test_page_and_server_agree_on_the_api_version_which_names_the_fieldref_and_scores_endpoints():
+    # The page needs /api/fieldref and /api/scores (API 5); a server started before them must be refused by the
+    # page's version check ("stop it and start it again"), not degrade silently.
+    import re
+    from pathlib import Path
+
+    app = (Path(serve.__file__).parent / "static" / "app.js").read_text()
+    page = int(re.search(r"^const API = (\d+);", app, re.M).group(1))
+    assert page == serve.API == 5
+    assert "state.meta.api !== API" in app
+
+
+def test_slide_list_groups_call_the_export_models_prediction_by_that_name():
+    assert serve.label_export_prediction("stage 3 · fold 2 · predicted 2.7") == "stage 3 · fold 2 · export model 2.7"
+    assert serve.label_export_prediction("stage 0 · fold 1 · predicted -0.2") == "stage 0 · fold 1 · export model -0.2"
+    assert serve.label_export_prediction("stage 3 · fold 2 · export model 2.7") == "stage 3 · fold 2 · export model 2.7"
+    assert serve.label_export_prediction("nodular") == "nodular"
+    assert serve.label_export_prediction("") == ""

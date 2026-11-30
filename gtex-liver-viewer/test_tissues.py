@@ -818,6 +818,14 @@ def test_a_slide_list_shows_its_slides_in_its_order_with_their_groups(tmp_path):
     assert slides[1]["list_order"] == 2 and slides[1]["list_of"] == 2 and slides[1]["list_group"] == "control"
 
 
+
+def test_a_slide_lists_old_predicted_group_is_shown_as_the_export_models(tmp_path):
+    cohort = serve.Cohort(None, write_tissue(tmp_path, "Liver")["folder"])
+    listing = tmp_path / "viewer_slides.csv"
+    pd.DataFrame({"slide": ["GTEX-AAAA-0126"], "group": ["stage 3 · fold 2 · predicted 2.7"]}).to_csv(listing, index=False)
+    cohort.restrict_to_list(listing)
+    assert cohort.meta()["slides"][0]["list_group"] == "stage 3 · fold 2 · export model 2.7"
+
 def test_grid_fields_are_served_by_name_only_for_the_shown_slides(tmp_path):
     written = write_tissue(tmp_path / "tissues", "Liver")
     fields = tmp_path / "fields"

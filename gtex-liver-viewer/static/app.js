@@ -15,7 +15,7 @@ const SCALE_MAX_CSS = 150; // the scale bar's longest length on screen
 const BACKGROUND = 15; // the code of the cells that are not centres, in a TDA clustering
 const GREY = { light: "#c3c2b7", dark: "#52514e" }; // those cells, drawn behind the centres
 const CENTRE_SIZE = 2.5; // TDA centres are drawn this much larger than the cells
-const API = 4; // the /api/meta "api" this page is written for (serve.py's API)
+const API = 5; // the /api/meta "api" this page is written for (serve.py's API)
 // The layers of each cell's k nearest other cells, all four from one request (/api/neighbourhood/<id>).
 const NEIGHBOURHOOD = ["homotypic", "entropy", "excess", "kl"];
 const USES_NEIGHBOURS = [...NEIGHBOURHOOD, "coloc"]; // the layers the k and label controls apply to

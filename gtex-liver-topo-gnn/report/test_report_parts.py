@@ -151,6 +151,16 @@ def test_map_pair_without_cohort_reference_shows_slide_scaling_only(tmp_path):
     assert "<b>" not in html and "stage &lt;b&gt;" in html and "fold 1&amp;2 model" in html
 
 
+
+def test_map_pair_links_name_the_run_whose_viewer_they_need(tmp_path):
+    path, entry = _layer(tmp_path, np.arange(12.0).reshape(3, 4), ref_arrays=[np.arange(12.0)])
+    html = parts.map_pair(path, entry, 20, fold=0, viewer_run="togl_fm",
+                          viewer_start="bash start_togl_fm_viewer.sh togl_fm")
+    assert html.count(">view in viewer (togl_fm)</a>") == 2
+    assert "run togl_fm, started with <code>bash start_togl_fm_viewer.sh togl_fm</code> (port 8766)" in html
+    plain = parts.map_pair(path, entry, 20, fold=0)
+    assert ">view in viewer</a>" in plain and "Viewer links" not in plain
+
 def test_viewer_link_format():
     assert parts.viewer_link("GTEX-1", "si_share", "slide") == \
         "http://127.0.0.1:8766/?slide=GTEX-1&layer=si_share&scale=slide&from=2&to=98"

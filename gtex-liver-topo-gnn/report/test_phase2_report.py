@@ -233,3 +233,38 @@ def test_verdict_table_is_complete():
         if "GFL H1 − GIN" in lab or "reg. v2 − ridge" in lab:
             assert "not computed" in cell, lab
     assert "<strong>Against GIN.</strong>" in body and "<em>reference:" in body
+
+
+class _StubN:
+    """A Numbers stand-in: value(src) from a dict, N(src, fmt) formats it."""
+
+    def __init__(self, d):
+        self.d = d
+
+    def value(self, src):
+        return self.d.get(src)
+
+    def __call__(self, src, fmt):
+        return fmt.format(self.d[src])
+
+
+def test_gin_context_calls_only_a_models_own_control_matched():
+    from report import phase2_sections as p2
+    b = p2.RSC
+    d = {b + f"paired.{k}.delta_spearman": v for k, v in [
+        ("togl_minus_gin", 0.029), ("control_minus_gin", 0.040), ("togl_regstrong_minus_gin", 0.034),
+        ("togl_regstrong_minus_control_regstrong", 0.001)]}
+    d[b + "paired.togl_regstrong_minus_control_regstrong.ci.0"] = -0.01
+    d[b + "paired.togl_regstrong_minus_control_regstrong.ci.1"] = 0.01
+    text = p2._gin_context(_StubN(d), [(b, "togl_minus_gin"), (b, "togl_regstrong_minus_gin")])
+    togl, reg = text.split("; composition graph, ")[0], text.split("; composition graph, ")[1]
+    assert "matched control: capacity control" in togl
+    assert "matched control" not in reg
+    assert "unregularised capacity control: capacity control" in reg
+    assert "its own control, capacity control + regulariser v1, strong, was not compared with GIN" in reg
+    assert "for TOGL + regulariser v1, strong the unregularised capacity control" in text
+    # once the own control is compared with GIN, it is used and called matched
+    d[b + "paired.control_regstrong_minus_gin.delta_spearman"] = 0.030
+    text = p2._gin_context(_StubN(d), [(b, "togl_regstrong_minus_gin")])
+    assert "matched control: capacity control + regulariser v1, strong − GIN +0.030 (less)" in text
+    assert "unregularised" not in text

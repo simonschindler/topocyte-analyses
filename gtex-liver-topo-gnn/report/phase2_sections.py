@@ -216,7 +216,8 @@ def _map_pairs(ctx, folder, slide, stage, layers, sup=False, prefix="", width=MA
             continue
         e = entries[name]
         h = parts.map_pair(root / folder / slide / f"{name}.png", e, width, slide=slide, stage=stage,
-                           fold=_fold_of(e), base=ctx["base"])
+                           fold=_fold_of(e), base=ctx["base"], viewer_run=Path(folder).parent.name,
+                           viewer_start=VIEWER_START.get(folder))
         out.append(h.replace("<figcaption>", f"<figcaption>{SUP if sup else ''}{prefix}", 1))
     return "".join(out)
 
@@ -415,30 +416,52 @@ CONTROL_OF = {"togl": "togl_minus_control", "togl_regstrong": "togl_regstrong_mi
               "gfl_h01": "gfl_h01_minus_gfl_values", "gfl_h1": "gfl_h1_minus_gfl_values"}
 
 
+def _gin_ref(N, b, m):
+    """The control to set a model's gain over GIN against: its own matched control when that control was compared
+    with GIN in this results file, else the GIN_CONTEXT fallback. Returns (key or None, is_own_matched_control)."""
+    ck = CONTROL_OF.get(m)
+    own = ck.split("_minus_", 1)[1] + "_minus_gin" if ck else None
+    if own and N.value(b + f"paired.{own}.delta_spearman") is not None:
+        return own, True
+    ref = GIN_CONTEXT.get(m)
+    return ref, (ref is not None and ref == own)
+
+
 def _gin_context(N, above) -> str:
-    """Generated: are all CIs above 0 against GIN, and does the matched control beat GIN by as much or more?"""
+    """Generated: are all CIs above 0 against GIN, and does a control without topology beat GIN by as much or more?
+    The control is called "matched" only when it is the model's own matched control; otherwise (TOGL + regulariser
+    v1/v2, whose own controls were never compared with GIN) the text says which control stands in."""
     if not above:
         return "No comparison in the tables has a CI above 0."
     non_gin = [(b, k) for b, k in above if not k.endswith("_minus_gin")]
     lines = []
     as_much = 0
+    stand_ins = []  # labels of models compared via a control that is not their own matched control
     for b, k in above:
         if not k.endswith("_minus_gin"):
             continue
         m = k[: -len("_minus_gin")]
-        ref = GIN_CONTEXT.get(m)
+        ref, own = _gin_ref(N, b, m)
         d = N.value(b + f"paired.{k}.delta_spearman")
         rd = N.value(b + f"paired.{ref}.delta_spearman") if ref else None
         g = GRAPH_OF[b]
         line = f"{g}, {_pair_label(k)} {N(b + f'paired.{k}.delta_spearman', '{:+.3f}')}"
         if rd is None:
-            lines.append(line + f"; the matched control against GIN is {parts.NOT_RECORDED}")
+            lines.append(line + f"; the control against GIN is {parts.NOT_RECORDED}")
             continue
         more = rd >= d
         as_much += more
-        line += (f"; {_pair_label(ref)} {N(b + f'paired.{ref}.delta_spearman', '{:+.3f}')} "
-                 f"({'as much or more' if more else 'less'})")
         ck = CONTROL_OF.get(m)
+        role = "matched control" if own else "unregularised capacity control"
+        line += (f"; {role}: {_pair_label(ref)} {N(b + f'paired.{ref}.delta_spearman', '{:+.3f}')} "
+                 f"({'as much or more' if more else 'less'})")
+        if not own:
+            stand_ins.append(MODEL.get(m, m))
+            if ck:
+                own_ctl = ck.split("_minus_", 1)[1]
+                line += f" (its own control, {MODEL.get(own_ctl, own_ctl)}, was not compared with GIN)"
+            else:
+                line += " (it has no matched control)"
         if not more and ck and N.value(b + f"paired.{ck}.delta_spearman") is not None:
             line += (f", but {_pair_label(ck)} is {N(b + f'paired.{ck}.delta_spearman', '{:+.3f}')} with a CI that "
                      f"{_ci_phrase(_ci_word(N, b + f'paired.{ck}'))}")
@@ -447,9 +470,13 @@ def _gin_context(N, above) -> str:
     head = (f"Every CI above 0 ({len(above)}) is against GIN." if not non_gin else
             f"{n_gin} of the {len(above)} CIs above 0 are against GIN; the others: "
             + ", ".join(f"{GRAPH_OF[b]}, {_pair_label(k)}" for b, k in non_gin) + ".")
-    tail = (" In each case the matched control without topology beats GIN by as much or more, so the gain over GIN "
-            "comes from the added layer or readout, not from persistence." if n_gin and as_much == n_gin else
-            f" In {as_much} of these {n_gin} cases the matched control without topology beats GIN by as much or more.")
+    which = ("the matched control without topology" if not stand_ins else
+             "a control without topology (the model's matched control; for "
+             + ", ".join(dict.fromkeys(stand_ins)) + " the unregularised capacity control, because they have "
+             "no own control compared with GIN)")
+    tail = (f" In each case {which} beats GIN by as much or more, so the gain over GIN comes from the added layer "
+            "or readout, not from persistence." if n_gin and as_much == n_gin else
+            f" In {as_much} of these {n_gin} cases {which} beats GIN by as much or more.")
     return head + tail + " " + "; ".join(lines) + "."
 
 
@@ -692,6 +719,8 @@ parameters as its model.</p>
 FM_ONE_WAY_START = "bash start_togl_fm_viewer.sh togl_fm"
 SYM_START = "bash start_togl_fm_viewer.sh"
 COMP_ONE_WAY_START = "bash start_togl_viewer.sh"
+# The viewer each map folder's links need (a viewer started on another run shows its own layer of the same name).
+VIEWER_START = {V1C: COMP_ONE_WAY_START, V1F: FM_ONE_WAY_START, VS: SYM_START}
 
 
 def exp_4_1(ctx) -> str:

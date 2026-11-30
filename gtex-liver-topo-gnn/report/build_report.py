@@ -49,8 +49,7 @@ _GFL_MODELS = ["gfl", "gfl_values", "gfl_h01", "gfl_h1"]  # togl_config.GFL_MODE
 _P2_START = ("cd gtex-liver-topo-gnn && bash start_togl_fm_viewer.sh [togl_fm_sym|togl_fm]   "
              "(one-way composition runs: bash start_togl_viewer.sh); then share-port 8766 and run the printed "
              "command on the laptop")
-_P1_START = ("cd gtex-liver-topo-gnn && bash start_phase1_viewer.sh; then share-port 8767 on the cluster and, on "
-             "the laptop: " + phase1_sections.TUNNEL)
+_P1_START = ("cd gtex-liver-topo-gnn && bash start_phase1_viewer.sh; then " + phase1_sections.TUNNEL)
 
 
 def _sec(id_, title, sources, **extra):

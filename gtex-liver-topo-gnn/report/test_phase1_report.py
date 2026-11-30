@@ -184,7 +184,8 @@ def test_phase1_report_structure():
             for scale in ("cohort", "slide"):
                 assert f"http://127.0.0.1:8767/?slide={s}&amp;layer={layer}&amp;scale={scale}" in sheet, (s, layer)
         assert f'alt="H&amp;E {s}"' in sheet
-    assert "ssh -N -L 8767:/tmp/agent-sschindler/gtex-liver-topo-gnn/web/8767.sock d001.int.cemm.at" in html
+    assert "share-port 8767" in html and "the command it prints on your laptop" in html
+    assert ".sock" not in html and "ssh -N" not in html  # no session-specific tunnel command
 
 
 def test_sources_resolve(tmp_path, monkeypatch):
@@ -208,3 +209,17 @@ def test_sources_resolve(tmp_path, monkeypatch):
     n = sources.Numbers(tmp_path)
     assert 'data-value="False"' in n.chip("r.json#go") and ">fail<" in n.chip("r.json#go")
     assert "not recorded" in n("r.json#a.missing")
+
+
+def test_display_hours_are_summed_from_the_logs(tmp_path):
+    from report import phase1_sections as p1
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    (logs / "phase1_display_100_0.out").write_text('{"task": 0, "n_slides": 30, "seconds": 9000.0}\n')  # older run
+    (logs / "phase1_display_200_0.out").write_text('noise\n{"task": 0, "n_slides": 30, "seconds": 1800.0}\n')
+    (logs / "phase1_display_200_1.out").write_text('{"task": 1, "n_slides": 30, "seconds": 1800}\n')
+    (logs / "phase1_display_200_2.out").write_text("killed\n")
+    (logs / "phase1_display_refs_300.out").write_text("done\n")
+    h = p1._log_hours(tmp_path, p1.DISP_STEPS)
+    assert h.startswith("phase1_display: 1.00 h over 2 of 3 tasks of job 200; phase1_display_refs: not recorded")
+    assert p1._log_hours(tmp_path, ["phase1_refs_missing"]) is None

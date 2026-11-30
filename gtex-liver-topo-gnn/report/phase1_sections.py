@@ -42,7 +42,8 @@ CHECK = "out/phase1/display_check.csv#"
 VIEWER_SLIDES = "out/phase1/viewer_slides.csv#"
 
 P1_PORT = 8767
-TUNNEL = f"ssh -N -L {P1_PORT}:/tmp/agent-sschindler/gtex-liver-topo-gnn/web/{P1_PORT}.sock d001.int.cemm.at"
+# No fixed tunnel command: share-port prints the one for the current session (socket path and host may change).
+TUNNEL = f"run share-port {P1_PORT} on the login node, then the command it prints on your laptop"
 MAP_WIDTH = 240
 HE_WIDTH = 480
 GROUP_LABEL = {"nodular": "nodular cirrhosis", "non_nodular_fibrosis": "non-nodular fibrosis", "control": "control"}
@@ -651,7 +652,8 @@ def contact_sheet(ctx) -> str:
                 continue
             entries = {e["name"]: e for e in json.loads(fj.read_text())["fields"]}
             maps = "".join(parts.map_pair(viewer / slide / f"{name}.png", entries[name], MAP_WIDTH, slide=slide,
-                                          stage=row["stage"], fold=None, base=ctx["base"])
+                                          stage=row["stage"], fold=None, base=ctx["base"], viewer_run="phase1",
+                                          viewer_start="bash start_phase1_viewer.sh")
                            for name in ("stromal_immune_frac", "h1_region_pers") if name in entries)
             he = _he_img(root / "out" / "report_cache" / f"he_{slide}.png", slide)
             blocks.append(f'<div class="contact"><h4>{parts.esc(slide)} · {GROUP_LABEL[grp]} · stage '
@@ -870,6 +872,41 @@ def _log_jobs(root: Path, steps: list[str]) -> dict:
     return out
 
 
+def _log_hours(root: Path, steps: list[str]) -> str | None:
+    """Compute hours of each step's last job, summed from the {"seconds": ...} JSON lines its tasks printed to
+    logs/<step>_<jobid>[_<task>].out (wall clock per task); a step without such lines is "not recorded". None when no
+    step recorded any."""
+    logs = list((Path(root) / "logs").glob("*.out"))
+    out, any_known = [], False
+    for step in steps:
+        rx = re.compile(_LOG_RE.format(step=re.escape(step)))
+        by_job: dict = {}
+        for f in logs:
+            if m := rx.match(f.name):
+                by_job.setdefault(m.group(1), []).append(f)
+        secs, n_tasks = [], 0
+        if by_job:
+            last = max(by_job, key=int)
+            n_tasks = len(by_job[last])
+            for f in by_job[last]:
+                for line in f.read_text(errors="replace").splitlines():
+                    if line.startswith("{") and '"seconds"' in line:
+                        try:
+                            v = json.loads(line).get("seconds")
+                        except ValueError:
+                            continue
+                        if isinstance(v, (int, float)):
+                            secs.append(float(v))
+        if secs:
+            any_known = True
+            out.append(f"{step}: {sum(secs) / 3600:.2f} h over {len(secs)} of {n_tasks} task"
+                       f"{'' if n_tasks == 1 else 's'} of job {last}")
+        else:
+            out.append(f"{step}: {parts.NOT_RECORDED}")
+    if not any_known:
+        return None
+    return "; ".join(out) + " (summed from the \"seconds\" lines in logs/)"
+
 def _sbatch_hw(root: Path, steps: list[str]) -> dict:
     """Partition, CPUs and memory per step from the #SBATCH lines of <step>.sbatch."""
     out = {}
@@ -970,7 +1007,7 @@ def reproduce(ctx) -> str:
                      "viewer_slides.csv"],
         "seeds": None, "splits_sha256": None, "label_sha256": None,
         "job_ids": _log_jobs(root, DISP_STEPS), "hardware": _sbatch_hw(root, DISP_STEPS),
-        "hours": None, "wandb_group": None,
+        "hours": _log_hours(root, DISP_STEPS), "wandb_group": None,
         "outputs": ["out/phase1/viewer/<slide>/{fields.json, stromal_immune_frac.png, h1_region_pers.png}",
                     "out/phase1/viewer/ref/", "out/phase1/display_check.csv", "out/phase1/viewer_slides.csv"],
     }
@@ -1005,8 +1042,7 @@ pinned in <code>requirements.txt</code>; the alpha-filtration baseline imports t
 sbatch report/build_report.sbatch phase1   # -> report_phase1.html; the log prints the size per section</pre>
 <h3>Open the viewer on this report's layers</h3>
 <pre class="repro-cmd">cd gtex-liver-topo-gnn && bash start_phase1_viewer.sh   # on the cluster: serves out/phase1/viewer on port {P1_PORT}
-share-port {P1_PORT}                                         # on the cluster, then on the laptop:
-{TUNNEL}</pre>
+share-port {P1_PORT}                                         # on the login node; then run the command it prints on your laptop</pre>
 <p>Then open <code>http://127.0.0.1:{P1_PORT}/</code>; the "view in viewer" links of section 5 point there.</p>
 """
 
