@@ -1,0 +1,3679 @@
+{
+ "_summary": {
+  "phase1": {
+   "n_runs": 1,
+   "seconds": null,
+   "n_seconds_missing": 1,
+   "hardware": {
+    "cpu": 1
+   },
+   "source": {
+    "wandb": 1
+   }
+  },
+  "phase1b": {
+   "n_runs": 1,
+   "seconds": null,
+   "n_seconds_missing": 1,
+   "hardware": {
+    "cpu": 1
+   },
+   "source": {
+    "wandb": 1
+   }
+  },
+  "togl-fm-sym": {
+   "n_runs": 180,
+   "seconds": 86343.8,
+   "n_seconds_missing": 0,
+   "hardware": {
+    "NVIDIA L4": 150,
+    "cpu": 30
+   },
+   "source": {
+    "log": 180
+   }
+  },
+  "togl-fm": {
+   "n_runs": 120,
+   "seconds": 11859.8,
+   "n_seconds_missing": 0,
+   "hardware": {
+    "NVIDIA L4": 120
+   },
+   "source": {
+    "log": 120
+   }
+  },
+  "togl-minimal-sym": {
+   "n_runs": 179,
+   "seconds": 92080.8,
+   "n_seconds_missing": 0,
+   "hardware": {
+    "NVIDIA L4": 157,
+    "cpu": 22
+   },
+   "source": {
+    "log": 179
+   }
+  },
+  "togl-minimal": {
+   "n_runs": 120,
+   "seconds": 48507.2,
+   "n_seconds_missing": 0,
+   "hardware": {
+    "cpu": 45,
+    "NVIDIA L4": 75
+   },
+   "source": {
+    "log": 120
+   }
+  }
+ },
+ "phase1/phase1-cubical-sui-fraction/r0/f0": {
+  "job_id": "13938107",
+  "hardware": "cpu",
+  "seconds": null,
+  "source": "wandb"
+ },
+ "phase1b/phase1b-omiclip-scar-ensemble/r0/f0": {
+  "job_id": "13938477",
+  "hardware": "cpu",
+  "seconds": null,
+  "source": "wandb"
+ },
+ "togl-fm-sym/control/r0/f0": {
+  "job_id": "13945425_30",
+  "hardware": "NVIDIA L4",
+  "seconds": 65.61997294425964,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r0/f1": {
+  "job_id": "13945425_31",
+  "hardware": "NVIDIA L4",
+  "seconds": 62.580557346343994,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r0/f2": {
+  "job_id": "13945425_32",
+  "hardware": "NVIDIA L4",
+  "seconds": 62.215686082839966,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r0/f3": {
+  "job_id": "13945425_33",
+  "hardware": "NVIDIA L4",
+  "seconds": 61.76058316230774,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r0/f4": {
+  "job_id": "13945425_34",
+  "hardware": "NVIDIA L4",
+  "seconds": 64.77724719047546,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r1/f0": {
+  "job_id": "13945425_35",
+  "hardware": "NVIDIA L4",
+  "seconds": 62.86732792854309,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r1/f1": {
+  "job_id": "13945425_36",
+  "hardware": "NVIDIA L4",
+  "seconds": 63.75727939605713,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r1/f2": {
+  "job_id": "13945425_37",
+  "hardware": "NVIDIA L4",
+  "seconds": 63.853249311447144,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r1/f3": {
+  "job_id": "13945425_38",
+  "hardware": "NVIDIA L4",
+  "seconds": 64.6359224319458,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r1/f4": {
+  "job_id": "13945425_39",
+  "hardware": "NVIDIA L4",
+  "seconds": 62.76005530357361,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r2/f0": {
+  "job_id": "13945425_40",
+  "hardware": "NVIDIA L4",
+  "seconds": 63.543275356292725,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r2/f1": {
+  "job_id": "13945425_41",
+  "hardware": "NVIDIA L4",
+  "seconds": 62.4514422416687,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r2/f2": {
+  "job_id": "13945425_42",
+  "hardware": "NVIDIA L4",
+  "seconds": 63.24359464645386,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r2/f3": {
+  "job_id": "13945425_43",
+  "hardware": "NVIDIA L4",
+  "seconds": 63.68344211578369,
+  "source": "log"
+ },
+ "togl-fm-sym/control/r2/f4": {
+  "job_id": "13945425_44",
+  "hardware": "NVIDIA L4",
+  "seconds": 63.132357597351074,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r0/f0": {
+  "job_id": "13945425_75",
+  "hardware": "NVIDIA L4",
+  "seconds": 78.82361030578613,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r0/f1": {
+  "job_id": "13945425_76",
+  "hardware": "NVIDIA L4",
+  "seconds": 75.79686546325684,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r0/f2": {
+  "job_id": "13945425_77",
+  "hardware": "NVIDIA L4",
+  "seconds": 77.52720093727112,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r0/f3": {
+  "job_id": "13945425_78",
+  "hardware": "NVIDIA L4",
+  "seconds": 76.62134337425232,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r0/f4": {
+  "job_id": "13945425_79",
+  "hardware": "NVIDIA L4",
+  "seconds": 78.85944604873657,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r1/f0": {
+  "job_id": "13945425_80",
+  "hardware": "NVIDIA L4",
+  "seconds": 78.37161040306091,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r1/f1": {
+  "job_id": "13945425_81",
+  "hardware": "NVIDIA L4",
+  "seconds": 78.26263737678528,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r1/f2": {
+  "job_id": "13945425_82",
+  "hardware": "NVIDIA L4",
+  "seconds": 78.60078597068787,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r1/f3": {
+  "job_id": "13945425_83",
+  "hardware": "NVIDIA L4",
+  "seconds": 79.08607316017151,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r1/f4": {
+  "job_id": "13945425_84",
+  "hardware": "NVIDIA L4",
+  "seconds": 77.73803544044495,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r2/f0": {
+  "job_id": "13945425_85",
+  "hardware": "NVIDIA L4",
+  "seconds": 77.47395062446594,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r2/f1": {
+  "job_id": "13945425_86",
+  "hardware": "NVIDIA L4",
+  "seconds": 77.20638751983643,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r2/f2": {
+  "job_id": "13945425_87",
+  "hardware": "NVIDIA L4",
+  "seconds": 81.16913056373596,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r2/f3": {
+  "job_id": "13945425_88",
+  "hardware": "NVIDIA L4",
+  "seconds": 79.24151492118835,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regstrong/r2/f4": {
+  "job_id": "13945425_89",
+  "hardware": "NVIDIA L4",
+  "seconds": 77.82592344284058,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r0/f0": {
+  "job_id": "13945426_105",
+  "hardware": "NVIDIA L4",
+  "seconds": 87.31726789474487,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r0/f1": {
+  "job_id": "13945426_106",
+  "hardware": "NVIDIA L4",
+  "seconds": 89.64547920227051,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r0/f2": {
+  "job_id": "13945426_107",
+  "hardware": "NVIDIA L4",
+  "seconds": 85.15468621253967,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r0/f3": {
+  "job_id": "13945426_108",
+  "hardware": "NVIDIA L4",
+  "seconds": 84.67238640785217,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r0/f4": {
+  "job_id": "13945426_109",
+  "hardware": "NVIDIA L4",
+  "seconds": 88.02279233932495,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r1/f0": {
+  "job_id": "13945426_110",
+  "hardware": "NVIDIA L4",
+  "seconds": 86.20310640335083,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r1/f1": {
+  "job_id": "13945426_111",
+  "hardware": "NVIDIA L4",
+  "seconds": 89.7058482170105,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r1/f2": {
+  "job_id": "13945426_112",
+  "hardware": "NVIDIA L4",
+  "seconds": 86.3971037864685,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r1/f3": {
+  "job_id": "13945426_113",
+  "hardware": "NVIDIA L4",
+  "seconds": 88.76963949203491,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r1/f4": {
+  "job_id": "13945426_114",
+  "hardware": "NVIDIA L4",
+  "seconds": 85.36166191101074,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r2/f0": {
+  "job_id": "13945426_115",
+  "hardware": "NVIDIA L4",
+  "seconds": 86.13175702095032,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r2/f1": {
+  "job_id": "13945426_116",
+  "hardware": "NVIDIA L4",
+  "seconds": 86.01294136047363,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r2/f2": {
+  "job_id": "13945426_117",
+  "hardware": "NVIDIA L4",
+  "seconds": 85.95048522949219,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r2/f3": {
+  "job_id": "13945426_118",
+  "hardware": "NVIDIA L4",
+  "seconds": 89.43514561653137,
+  "source": "log"
+ },
+ "togl-fm-sym/control_regv2/r2/f4": {
+  "job_id": "13945426_119",
+  "hardware": "NVIDIA L4",
+  "seconds": 84.78380274772644,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r0/f0": {
+  "job_id": "13945684_0",
+  "hardware": "NVIDIA L4",
+  "seconds": 249.5919508934021,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r0/f1": {
+  "job_id": "13945684_1",
+  "hardware": "NVIDIA L4",
+  "seconds": 224.705904006958,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r0/f2": {
+  "job_id": "13945684_2",
+  "hardware": "NVIDIA L4",
+  "seconds": 233.75559210777283,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r0/f3": {
+  "job_id": "13945684_3",
+  "hardware": "NVIDIA L4",
+  "seconds": 235.29021573066711,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r0/f4": {
+  "job_id": "13945684_4",
+  "hardware": "NVIDIA L4",
+  "seconds": 251.740660905838,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r1/f0": {
+  "job_id": "13945684_5",
+  "hardware": "NVIDIA L4",
+  "seconds": 226.10440301895142,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r1/f1": {
+  "job_id": "13945684_6",
+  "hardware": "NVIDIA L4",
+  "seconds": 223.09706950187683,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r1/f2": {
+  "job_id": "13945684_7",
+  "hardware": "NVIDIA L4",
+  "seconds": 246.29155850410461,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r1/f3": {
+  "job_id": "13945684_8",
+  "hardware": "NVIDIA L4",
+  "seconds": 235.79961943626404,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r1/f4": {
+  "job_id": "13945684_9",
+  "hardware": "NVIDIA L4",
+  "seconds": 220.78402185440063,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r2/f0": {
+  "job_id": "13945684_10",
+  "hardware": "NVIDIA L4",
+  "seconds": 225.71402072906494,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r2/f1": {
+  "job_id": "13945684_11",
+  "hardware": "NVIDIA L4",
+  "seconds": 244.9783480167389,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r2/f2": {
+  "job_id": "13945684_12",
+  "hardware": "NVIDIA L4",
+  "seconds": 242.10038900375366,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r2/f3": {
+  "job_id": "13945684_13",
+  "hardware": "NVIDIA L4",
+  "seconds": 227.0378077030182,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl/r2/f4": {
+  "job_id": "13945684_14",
+  "hardware": "NVIDIA L4",
+  "seconds": 245.37379240989685,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r0/f0": {
+  "job_id": "13946447_0",
+  "hardware": "cpu",
+  "seconds": 1671.629524230957,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r0/f1": {
+  "job_id": "13946447_1",
+  "hardware": "cpu",
+  "seconds": 1578.196432352066,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r0/f2": {
+  "job_id": "13946447_2",
+  "hardware": "cpu",
+  "seconds": 1687.7103717327118,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r0/f3": {
+  "job_id": "13946447_3",
+  "hardware": "cpu",
+  "seconds": 2400.02326631546,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r0/f4": {
+  "job_id": "13946447_4",
+  "hardware": "cpu",
+  "seconds": 2571.265681743622,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r1/f0": {
+  "job_id": "13946447_5",
+  "hardware": "cpu",
+  "seconds": 3098.801488161087,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r1/f1": {
+  "job_id": "13946447_6",
+  "hardware": "cpu",
+  "seconds": 2703.8036489486694,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r1/f2": {
+  "job_id": "13946447_7",
+  "hardware": "cpu",
+  "seconds": 2574.6850945949554,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r1/f3": {
+  "job_id": "13946447_8",
+  "hardware": "cpu",
+  "seconds": 3020.7345497608185,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r1/f4": {
+  "job_id": "13946447_9",
+  "hardware": "cpu",
+  "seconds": 2958.585146188736,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r2/f0": {
+  "job_id": "13946447_10",
+  "hardware": "cpu",
+  "seconds": 3185.650423526764,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r2/f1": {
+  "job_id": "13946447_11",
+  "hardware": "cpu",
+  "seconds": 2778.1961858272552,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r2/f2": {
+  "job_id": "13946447_12",
+  "hardware": "cpu",
+  "seconds": 3095.1711506843567,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r2/f3": {
+  "job_id": "13946447_13",
+  "hardware": "cpu",
+  "seconds": 2980.0793056488037,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h01/r2/f4": {
+  "job_id": "13946447_14",
+  "hardware": "cpu",
+  "seconds": 2948.6160049438477,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r0/f0": {
+  "job_id": "13946447_15",
+  "hardware": "cpu",
+  "seconds": 1722.052606344223,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r0/f1": {
+  "job_id": "13946447_16",
+  "hardware": "cpu",
+  "seconds": 1684.752665758133,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r0/f2": {
+  "job_id": "13946447_17",
+  "hardware": "cpu",
+  "seconds": 1727.4785182476044,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r0/f3": {
+  "job_id": "13946447_18",
+  "hardware": "cpu",
+  "seconds": 1704.7424595355988,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r0/f4": {
+  "job_id": "13946447_19",
+  "hardware": "cpu",
+  "seconds": 1745.917680978775,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r1/f0": {
+  "job_id": "13946447_20",
+  "hardware": "cpu",
+  "seconds": 1728.3590323925018,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r1/f1": {
+  "job_id": "13946447_21",
+  "hardware": "cpu",
+  "seconds": 1744.3834354877472,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r1/f2": {
+  "job_id": "13946447_22",
+  "hardware": "cpu",
+  "seconds": 1736.9653968811035,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r1/f3": {
+  "job_id": "13946447_23",
+  "hardware": "cpu",
+  "seconds": 1721.4833233356476,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r1/f4": {
+  "job_id": "13946447_24",
+  "hardware": "cpu",
+  "seconds": 1696.7091484069824,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r2/f0": {
+  "job_id": "13946447_25",
+  "hardware": "cpu",
+  "seconds": 1733.367068529129,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r2/f1": {
+  "job_id": "13946447_26",
+  "hardware": "cpu",
+  "seconds": 1750.381217956543,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r2/f2": {
+  "job_id": "13946447_27",
+  "hardware": "cpu",
+  "seconds": 919.5162150859833,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r2/f3": {
+  "job_id": "13946447_28",
+  "hardware": "cpu",
+  "seconds": 1590.6166985034943,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_h1/r2/f4": {
+  "job_id": "13946447_29",
+  "hardware": "cpu",
+  "seconds": 996.0331718921661,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r0/f0": {
+  "job_id": "13945684_15",
+  "hardware": "NVIDIA L4",
+  "seconds": 254.92275547981262,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r0/f1": {
+  "job_id": "13945684_16",
+  "hardware": "NVIDIA L4",
+  "seconds": 241.92650318145752,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r0/f2": {
+  "job_id": "13945684_17",
+  "hardware": "NVIDIA L4",
+  "seconds": 244.17060708999634,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r0/f3": {
+  "job_id": "13945684_18",
+  "hardware": "NVIDIA L4",
+  "seconds": 236.47526121139526,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r0/f4": {
+  "job_id": "13945684_19",
+  "hardware": "NVIDIA L4",
+  "seconds": 254.50909757614136,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r1/f0": {
+  "job_id": "13945684_20",
+  "hardware": "NVIDIA L4",
+  "seconds": 253.3268539905548,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r1/f1": {
+  "job_id": "13945684_21",
+  "hardware": "NVIDIA L4",
+  "seconds": 250.43530750274658,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r1/f2": {
+  "job_id": "13945684_22",
+  "hardware": "NVIDIA L4",
+  "seconds": 246.4464192390442,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r1/f3": {
+  "job_id": "13945684_23",
+  "hardware": "NVIDIA L4",
+  "seconds": 248.39307260513306,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r1/f4": {
+  "job_id": "13945684_24",
+  "hardware": "NVIDIA L4",
+  "seconds": 243.25675463676453,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r2/f0": {
+  "job_id": "13945684_25",
+  "hardware": "NVIDIA L4",
+  "seconds": 243.03615140914917,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r2/f1": {
+  "job_id": "13945684_26",
+  "hardware": "NVIDIA L4",
+  "seconds": 243.95482206344604,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r2/f2": {
+  "job_id": "13945684_27",
+  "hardware": "NVIDIA L4",
+  "seconds": 250.1501247882843,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r2/f3": {
+  "job_id": "13945684_28",
+  "hardware": "NVIDIA L4",
+  "seconds": 247.19654440879822,
+  "source": "log"
+ },
+ "togl-fm-sym/gfl_values/r2/f4": {
+  "job_id": "13945684_29",
+  "hardware": "NVIDIA L4",
+  "seconds": 246.01581144332886,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r0/f0": {
+  "job_id": "13945425_0",
+  "hardware": "NVIDIA L4",
+  "seconds": 57.1331000328064,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r0/f1": {
+  "job_id": "13945425_1",
+  "hardware": "NVIDIA L4",
+  "seconds": 55.11451530456543,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r0/f2": {
+  "job_id": "13945425_2",
+  "hardware": "NVIDIA L4",
+  "seconds": 56.55160188674927,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r0/f3": {
+  "job_id": "13945425_3",
+  "hardware": "NVIDIA L4",
+  "seconds": 56.334824085235596,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r0/f4": {
+  "job_id": "13945425_4",
+  "hardware": "NVIDIA L4",
+  "seconds": 61.706950426101685,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r1/f0": {
+  "job_id": "13945425_5",
+  "hardware": "NVIDIA L4",
+  "seconds": 58.006272077560425,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r1/f1": {
+  "job_id": "13945425_6",
+  "hardware": "NVIDIA L4",
+  "seconds": 57.333107233047485,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r1/f2": {
+  "job_id": "13945425_7",
+  "hardware": "NVIDIA L4",
+  "seconds": 56.760682821273804,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r1/f3": {
+  "job_id": "13945425_8",
+  "hardware": "NVIDIA L4",
+  "seconds": 56.48888874053955,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r1/f4": {
+  "job_id": "13945425_9",
+  "hardware": "NVIDIA L4",
+  "seconds": 56.004323959350586,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r2/f0": {
+  "job_id": "13945425_10",
+  "hardware": "NVIDIA L4",
+  "seconds": 57.548630237579346,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r2/f1": {
+  "job_id": "13945425_11",
+  "hardware": "NVIDIA L4",
+  "seconds": 58.63465237617493,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r2/f2": {
+  "job_id": "13945425_12",
+  "hardware": "NVIDIA L4",
+  "seconds": 57.257099866867065,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r2/f3": {
+  "job_id": "13945425_13",
+  "hardware": "NVIDIA L4",
+  "seconds": 56.921860456466675,
+  "source": "log"
+ },
+ "togl-fm-sym/gin/r2/f4": {
+  "job_id": "13945425_14",
+  "hardware": "NVIDIA L4",
+  "seconds": 55.71850275993347,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r0/f0": {
+  "job_id": "13945425_15",
+  "hardware": "NVIDIA L4",
+  "seconds": 173.01469588279724,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r0/f1": {
+  "job_id": "13945425_16",
+  "hardware": "NVIDIA L4",
+  "seconds": 168.6397294998169,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r0/f2": {
+  "job_id": "13945425_17",
+  "hardware": "NVIDIA L4",
+  "seconds": 172.47311854362488,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r0/f3": {
+  "job_id": "13945425_18",
+  "hardware": "NVIDIA L4",
+  "seconds": 171.59485244750977,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r0/f4": {
+  "job_id": "13945425_19",
+  "hardware": "NVIDIA L4",
+  "seconds": 177.80109071731567,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r1/f0": {
+  "job_id": "13945425_20",
+  "hardware": "NVIDIA L4",
+  "seconds": 167.85061264038086,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r1/f1": {
+  "job_id": "13945425_21",
+  "hardware": "NVIDIA L4",
+  "seconds": 170.7961826324463,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r1/f2": {
+  "job_id": "13945425_22",
+  "hardware": "NVIDIA L4",
+  "seconds": 169.4187777042389,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r1/f3": {
+  "job_id": "13945425_23",
+  "hardware": "NVIDIA L4",
+  "seconds": 170.61479353904724,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r1/f4": {
+  "job_id": "13945425_24",
+  "hardware": "NVIDIA L4",
+  "seconds": 166.79390001296997,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r2/f0": {
+  "job_id": "13945425_25",
+  "hardware": "NVIDIA L4",
+  "seconds": 168.78855752944946,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r2/f1": {
+  "job_id": "13945425_26",
+  "hardware": "NVIDIA L4",
+  "seconds": 171.09212565422058,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r2/f2": {
+  "job_id": "13945425_27",
+  "hardware": "NVIDIA L4",
+  "seconds": 169.05369234085083,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r2/f3": {
+  "job_id": "13945425_28",
+  "hardware": "NVIDIA L4",
+  "seconds": 175.30007457733154,
+  "source": "log"
+ },
+ "togl-fm-sym/togl/r2/f4": {
+  "job_id": "13945425_29",
+  "hardware": "NVIDIA L4",
+  "seconds": 171.83320593833923,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r0/f0": {
+  "job_id": "13945425_60",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.2466549873352,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r0/f1": {
+  "job_id": "13945425_61",
+  "hardware": "NVIDIA L4",
+  "seconds": 197.4051764011383,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r0/f2": {
+  "job_id": "13945425_62",
+  "hardware": "NVIDIA L4",
+  "seconds": 191.00340604782104,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r0/f3": {
+  "job_id": "13945425_63",
+  "hardware": "NVIDIA L4",
+  "seconds": 188.4135468006134,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r0/f4": {
+  "job_id": "13945425_64",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.74390482902527,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r1/f0": {
+  "job_id": "13945425_65",
+  "hardware": "NVIDIA L4",
+  "seconds": 189.0041205883026,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r1/f1": {
+  "job_id": "13945425_66",
+  "hardware": "NVIDIA L4",
+  "seconds": 192.2833013534546,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r1/f2": {
+  "job_id": "13945425_67",
+  "hardware": "NVIDIA L4",
+  "seconds": 195.63441061973572,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r1/f3": {
+  "job_id": "13945425_68",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.23848366737366,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r1/f4": {
+  "job_id": "13945425_69",
+  "hardware": "NVIDIA L4",
+  "seconds": 189.42617988586426,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r2/f0": {
+  "job_id": "13945425_70",
+  "hardware": "NVIDIA L4",
+  "seconds": 198.0792486667633,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r2/f1": {
+  "job_id": "13945425_71",
+  "hardware": "NVIDIA L4",
+  "seconds": 164.74013328552246,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r2/f2": {
+  "job_id": "13945425_72",
+  "hardware": "NVIDIA L4",
+  "seconds": 191.2023503780365,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r2/f3": {
+  "job_id": "13945425_73",
+  "hardware": "NVIDIA L4",
+  "seconds": 193.42909169197083,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regstrong/r2/f4": {
+  "job_id": "13945425_74",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.221510887146,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r0/f0": {
+  "job_id": "13945426_90",
+  "hardware": "NVIDIA L4",
+  "seconds": 202.54789972305298,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r0/f1": {
+  "job_id": "13945426_91",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.80801367759705,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r0/f2": {
+  "job_id": "13945426_92",
+  "hardware": "NVIDIA L4",
+  "seconds": 197.72299647331238,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r0/f3": {
+  "job_id": "13945426_93",
+  "hardware": "NVIDIA L4",
+  "seconds": 200.2507107257843,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r0/f4": {
+  "job_id": "13945426_94",
+  "hardware": "NVIDIA L4",
+  "seconds": 209.32045149803162,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r1/f0": {
+  "job_id": "13945426_95",
+  "hardware": "NVIDIA L4",
+  "seconds": 197.79608273506165,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r1/f1": {
+  "job_id": "13945426_96",
+  "hardware": "NVIDIA L4",
+  "seconds": 200.6558961868286,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r1/f2": {
+  "job_id": "13945426_97",
+  "hardware": "NVIDIA L4",
+  "seconds": 198.93167781829834,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r1/f3": {
+  "job_id": "13945426_98",
+  "hardware": "NVIDIA L4",
+  "seconds": 207.86679530143738,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r1/f4": {
+  "job_id": "13945426_99",
+  "hardware": "NVIDIA L4",
+  "seconds": 203.4009554386139,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r2/f0": {
+  "job_id": "13945426_100",
+  "hardware": "NVIDIA L4",
+  "seconds": 198.50890135765076,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r2/f1": {
+  "job_id": "13945426_101",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.71536922454834,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r2/f2": {
+  "job_id": "13945426_102",
+  "hardware": "NVIDIA L4",
+  "seconds": 199.7048008441925,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r2/f3": {
+  "job_id": "13945426_103",
+  "hardware": "NVIDIA L4",
+  "seconds": 199.76696276664734,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regv2/r2/f4": {
+  "job_id": "13945426_104",
+  "hardware": "NVIDIA L4",
+  "seconds": 202.08057236671448,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r0/f0": {
+  "job_id": "13945425_45",
+  "hardware": "NVIDIA L4",
+  "seconds": 202.52204632759094,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r0/f1": {
+  "job_id": "13945425_46",
+  "hardware": "NVIDIA L4",
+  "seconds": 195.56407141685486,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r0/f2": {
+  "job_id": "13945425_47",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.9821138381958,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r0/f3": {
+  "job_id": "13945425_48",
+  "hardware": "NVIDIA L4",
+  "seconds": 188.15564227104187,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r0/f4": {
+  "job_id": "13945425_49",
+  "hardware": "NVIDIA L4",
+  "seconds": 200.75268077850342,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r1/f0": {
+  "job_id": "13945425_50",
+  "hardware": "NVIDIA L4",
+  "seconds": 188.40511202812195,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r1/f1": {
+  "job_id": "13945425_51",
+  "hardware": "NVIDIA L4",
+  "seconds": 191.9395248889923,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r1/f2": {
+  "job_id": "13945425_52",
+  "hardware": "NVIDIA L4",
+  "seconds": 192.24274063110352,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r1/f3": {
+  "job_id": "13945425_53",
+  "hardware": "NVIDIA L4",
+  "seconds": 192.88530564308167,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r1/f4": {
+  "job_id": "13945425_54",
+  "hardware": "NVIDIA L4",
+  "seconds": 189.19715070724487,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r2/f0": {
+  "job_id": "13945425_55",
+  "hardware": "NVIDIA L4",
+  "seconds": 192.54729056358337,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r2/f1": {
+  "job_id": "13945425_56",
+  "hardware": "NVIDIA L4",
+  "seconds": 194.62840104103088,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r2/f2": {
+  "job_id": "13945425_57",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.25377082824707,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r2/f3": {
+  "job_id": "13945425_58",
+  "hardware": "NVIDIA L4",
+  "seconds": 193.4133448600769,
+  "source": "log"
+ },
+ "togl-fm-sym/togl_regweak/r2/f4": {
+  "job_id": "13945425_59",
+  "hardware": "NVIDIA L4",
+  "seconds": 198.0736792087555,
+  "source": "log"
+ },
+ "togl-fm/control/r0/f0": {
+  "job_id": "13942016_30",
+  "hardware": "NVIDIA L4",
+  "seconds": 54.61719632148743,
+  "source": "log"
+ },
+ "togl-fm/control/r0/f1": {
+  "job_id": "13942016_31",
+  "hardware": "NVIDIA L4",
+  "seconds": 52.17212271690369,
+  "source": "log"
+ },
+ "togl-fm/control/r0/f2": {
+  "job_id": "13942016_32",
+  "hardware": "NVIDIA L4",
+  "seconds": 52.797627210617065,
+  "source": "log"
+ },
+ "togl-fm/control/r0/f3": {
+  "job_id": "13942016_33",
+  "hardware": "NVIDIA L4",
+  "seconds": 52.110572814941406,
+  "source": "log"
+ },
+ "togl-fm/control/r0/f4": {
+  "job_id": "13942016_34",
+  "hardware": "NVIDIA L4",
+  "seconds": 54.37024760246277,
+  "source": "log"
+ },
+ "togl-fm/control/r1/f0": {
+  "job_id": "13942016_35",
+  "hardware": "NVIDIA L4",
+  "seconds": 52.97683668136597,
+  "source": "log"
+ },
+ "togl-fm/control/r1/f1": {
+  "job_id": "13942016_36",
+  "hardware": "NVIDIA L4",
+  "seconds": 58.15271735191345,
+  "source": "log"
+ },
+ "togl-fm/control/r1/f2": {
+  "job_id": "13942016_37",
+  "hardware": "NVIDIA L4",
+  "seconds": 52.763442516326904,
+  "source": "log"
+ },
+ "togl-fm/control/r1/f3": {
+  "job_id": "13942016_38",
+  "hardware": "NVIDIA L4",
+  "seconds": 54.01354503631592,
+  "source": "log"
+ },
+ "togl-fm/control/r1/f4": {
+  "job_id": "13942016_39",
+  "hardware": "NVIDIA L4",
+  "seconds": 54.07957220077515,
+  "source": "log"
+ },
+ "togl-fm/control/r2/f0": {
+  "job_id": "13942016_40",
+  "hardware": "NVIDIA L4",
+  "seconds": 53.82376050949097,
+  "source": "log"
+ },
+ "togl-fm/control/r2/f1": {
+  "job_id": "13942016_41",
+  "hardware": "NVIDIA L4",
+  "seconds": 52.31672739982605,
+  "source": "log"
+ },
+ "togl-fm/control/r2/f2": {
+  "job_id": "13942016_42",
+  "hardware": "NVIDIA L4",
+  "seconds": 53.132044315338135,
+  "source": "log"
+ },
+ "togl-fm/control/r2/f3": {
+  "job_id": "13942016_43",
+  "hardware": "NVIDIA L4",
+  "seconds": 53.82794713973999,
+  "source": "log"
+ },
+ "togl-fm/control/r2/f4": {
+  "job_id": "13942016_44",
+  "hardware": "NVIDIA L4",
+  "seconds": 52.908265829086304,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r0/f0": {
+  "job_id": "13942149_30",
+  "hardware": "NVIDIA L4",
+  "seconds": 68.01286101341248,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r0/f1": {
+  "job_id": "13942149_31",
+  "hardware": "NVIDIA L4",
+  "seconds": 64.30178380012512,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r0/f2": {
+  "job_id": "13942149_32",
+  "hardware": "NVIDIA L4",
+  "seconds": 64.08861064910889,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r0/f3": {
+  "job_id": "13942149_33",
+  "hardware": "NVIDIA L4",
+  "seconds": 64.93041324615479,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r0/f4": {
+  "job_id": "13942149_34",
+  "hardware": "NVIDIA L4",
+  "seconds": 72.25454688072205,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r1/f0": {
+  "job_id": "13942149_35",
+  "hardware": "NVIDIA L4",
+  "seconds": 66.00577044487,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r1/f1": {
+  "job_id": "13942149_36",
+  "hardware": "NVIDIA L4",
+  "seconds": 65.90384864807129,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r1/f2": {
+  "job_id": "13942149_37",
+  "hardware": "NVIDIA L4",
+  "seconds": 65.87813448905945,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r1/f3": {
+  "job_id": "13942149_38",
+  "hardware": "NVIDIA L4",
+  "seconds": 66.78498554229736,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r1/f4": {
+  "job_id": "13942149_39",
+  "hardware": "NVIDIA L4",
+  "seconds": 65.27983045578003,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r2/f0": {
+  "job_id": "13942149_40",
+  "hardware": "NVIDIA L4",
+  "seconds": 68.03002262115479,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r2/f1": {
+  "job_id": "13942149_41",
+  "hardware": "NVIDIA L4",
+  "seconds": 64.27071261405945,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r2/f2": {
+  "job_id": "13942149_42",
+  "hardware": "NVIDIA L4",
+  "seconds": 65.60827231407166,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r2/f3": {
+  "job_id": "13942149_43",
+  "hardware": "NVIDIA L4",
+  "seconds": 67.19052243232727,
+  "source": "log"
+ },
+ "togl-fm/control_regstrong/r2/f4": {
+  "job_id": "13942149_44",
+  "hardware": "NVIDIA L4",
+  "seconds": 65.15813374519348,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r0/f0": {
+  "job_id": "13944842_15",
+  "hardware": "NVIDIA L4",
+  "seconds": 76.17118811607361,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r0/f1": {
+  "job_id": "13944842_16",
+  "hardware": "NVIDIA L4",
+  "seconds": 74.95684838294983,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r0/f2": {
+  "job_id": "13944842_17",
+  "hardware": "NVIDIA L4",
+  "seconds": 75.19052410125732,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r0/f3": {
+  "job_id": "13944842_18",
+  "hardware": "NVIDIA L4",
+  "seconds": 74.77799820899963,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r0/f4": {
+  "job_id": "13944842_19",
+  "hardware": "NVIDIA L4",
+  "seconds": 76.98575949668884,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r1/f0": {
+  "job_id": "13944842_20",
+  "hardware": "NVIDIA L4",
+  "seconds": 74.94912910461426,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r1/f1": {
+  "job_id": "13944842_21",
+  "hardware": "NVIDIA L4",
+  "seconds": 76.19305562973022,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r1/f2": {
+  "job_id": "13944842_22",
+  "hardware": "NVIDIA L4",
+  "seconds": 75.61437153816223,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r1/f3": {
+  "job_id": "13944842_23",
+  "hardware": "NVIDIA L4",
+  "seconds": 85.52254557609558,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r1/f4": {
+  "job_id": "13944842_24",
+  "hardware": "NVIDIA L4",
+  "seconds": 74.91375041007996,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r2/f0": {
+  "job_id": "13944842_25",
+  "hardware": "NVIDIA L4",
+  "seconds": 75.98916172981262,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r2/f1": {
+  "job_id": "13944842_26",
+  "hardware": "NVIDIA L4",
+  "seconds": 74.35443472862244,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r2/f2": {
+  "job_id": "13944842_27",
+  "hardware": "NVIDIA L4",
+  "seconds": 75.47219824790955,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r2/f3": {
+  "job_id": "13944842_28",
+  "hardware": "NVIDIA L4",
+  "seconds": 76.63430404663086,
+  "source": "log"
+ },
+ "togl-fm/control_regv2/r2/f4": {
+  "job_id": "13944842_29",
+  "hardware": "NVIDIA L4",
+  "seconds": 75.8849630355835,
+  "source": "log"
+ },
+ "togl-fm/gin/r0/f0": {
+  "job_id": "13942016_0",
+  "hardware": "NVIDIA L4",
+  "seconds": 49.20326089859009,
+  "source": "log"
+ },
+ "togl-fm/gin/r0/f1": {
+  "job_id": "13942016_1",
+  "hardware": "NVIDIA L4",
+  "seconds": 47.217270374298096,
+  "source": "log"
+ },
+ "togl-fm/gin/r0/f2": {
+  "job_id": "13942016_2",
+  "hardware": "NVIDIA L4",
+  "seconds": 47.88030695915222,
+  "source": "log"
+ },
+ "togl-fm/gin/r0/f3": {
+  "job_id": "13942016_3",
+  "hardware": "NVIDIA L4",
+  "seconds": 47.02973699569702,
+  "source": "log"
+ },
+ "togl-fm/gin/r0/f4": {
+  "job_id": "13942016_4",
+  "hardware": "NVIDIA L4",
+  "seconds": 49.05079770088196,
+  "source": "log"
+ },
+ "togl-fm/gin/r1/f0": {
+  "job_id": "13942016_5",
+  "hardware": "NVIDIA L4",
+  "seconds": 49.05907869338989,
+  "source": "log"
+ },
+ "togl-fm/gin/r1/f1": {
+  "job_id": "13942016_6",
+  "hardware": "NVIDIA L4",
+  "seconds": 47.82940173149109,
+  "source": "log"
+ },
+ "togl-fm/gin/r1/f2": {
+  "job_id": "13942016_7",
+  "hardware": "NVIDIA L4",
+  "seconds": 46.466758012771606,
+  "source": "log"
+ },
+ "togl-fm/gin/r1/f3": {
+  "job_id": "13942016_8",
+  "hardware": "NVIDIA L4",
+  "seconds": 47.200278997421265,
+  "source": "log"
+ },
+ "togl-fm/gin/r1/f4": {
+  "job_id": "13942016_9",
+  "hardware": "NVIDIA L4",
+  "seconds": 45.748162031173706,
+  "source": "log"
+ },
+ "togl-fm/gin/r2/f0": {
+  "job_id": "13942016_10",
+  "hardware": "NVIDIA L4",
+  "seconds": 46.56000900268555,
+  "source": "log"
+ },
+ "togl-fm/gin/r2/f1": {
+  "job_id": "13942016_11",
+  "hardware": "NVIDIA L4",
+  "seconds": 47.23304224014282,
+  "source": "log"
+ },
+ "togl-fm/gin/r2/f2": {
+  "job_id": "13942016_12",
+  "hardware": "NVIDIA L4",
+  "seconds": 46.505762577056885,
+  "source": "log"
+ },
+ "togl-fm/gin/r2/f3": {
+  "job_id": "13942016_13",
+  "hardware": "NVIDIA L4",
+  "seconds": 47.05598497390747,
+  "source": "log"
+ },
+ "togl-fm/gin/r2/f4": {
+  "job_id": "13942016_14",
+  "hardware": "NVIDIA L4",
+  "seconds": 47.388678550720215,
+  "source": "log"
+ },
+ "togl-fm/togl/r0/f0": {
+  "job_id": "13942016_15",
+  "hardware": "NVIDIA L4",
+  "seconds": 122.19413995742798,
+  "source": "log"
+ },
+ "togl-fm/togl/r0/f1": {
+  "job_id": "13942016_16",
+  "hardware": "NVIDIA L4",
+  "seconds": 114.91752529144287,
+  "source": "log"
+ },
+ "togl-fm/togl/r0/f2": {
+  "job_id": "13942016_17",
+  "hardware": "NVIDIA L4",
+  "seconds": 115.08477997779846,
+  "source": "log"
+ },
+ "togl-fm/togl/r0/f3": {
+  "job_id": "13942016_18",
+  "hardware": "NVIDIA L4",
+  "seconds": 113.90802073478699,
+  "source": "log"
+ },
+ "togl-fm/togl/r0/f4": {
+  "job_id": "13942016_19",
+  "hardware": "NVIDIA L4",
+  "seconds": 118.3847496509552,
+  "source": "log"
+ },
+ "togl-fm/togl/r1/f0": {
+  "job_id": "13942016_20",
+  "hardware": "NVIDIA L4",
+  "seconds": 115.92877221107483,
+  "source": "log"
+ },
+ "togl-fm/togl/r1/f1": {
+  "job_id": "13942016_21",
+  "hardware": "NVIDIA L4",
+  "seconds": 117.02858805656433,
+  "source": "log"
+ },
+ "togl-fm/togl/r1/f2": {
+  "job_id": "13942016_22",
+  "hardware": "NVIDIA L4",
+  "seconds": 115.84482097625732,
+  "source": "log"
+ },
+ "togl-fm/togl/r1/f3": {
+  "job_id": "13942016_23",
+  "hardware": "NVIDIA L4",
+  "seconds": 118.79335260391235,
+  "source": "log"
+ },
+ "togl-fm/togl/r1/f4": {
+  "job_id": "13942016_24",
+  "hardware": "NVIDIA L4",
+  "seconds": 114.3895742893219,
+  "source": "log"
+ },
+ "togl-fm/togl/r2/f0": {
+  "job_id": "13942016_25",
+  "hardware": "NVIDIA L4",
+  "seconds": 118.30639576911926,
+  "source": "log"
+ },
+ "togl-fm/togl/r2/f1": {
+  "job_id": "13942016_26",
+  "hardware": "NVIDIA L4",
+  "seconds": 114.2429826259613,
+  "source": "log"
+ },
+ "togl-fm/togl/r2/f2": {
+  "job_id": "13942016_27",
+  "hardware": "NVIDIA L4",
+  "seconds": 115.52037525177002,
+  "source": "log"
+ },
+ "togl-fm/togl/r2/f3": {
+  "job_id": "13942016_28",
+  "hardware": "NVIDIA L4",
+  "seconds": 116.97699642181396,
+  "source": "log"
+ },
+ "togl-fm/togl/r2/f4": {
+  "job_id": "13942016_29",
+  "hardware": "NVIDIA L4",
+  "seconds": 118.06901979446411,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r0/f0": {
+  "job_id": "13942149_15",
+  "hardware": "NVIDIA L4",
+  "seconds": 140.3615071773529,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r0/f1": {
+  "job_id": "13942149_16",
+  "hardware": "NVIDIA L4",
+  "seconds": 150.3516707420349,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r0/f2": {
+  "job_id": "13942149_17",
+  "hardware": "NVIDIA L4",
+  "seconds": 136.35173678398132,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r0/f3": {
+  "job_id": "13942149_18",
+  "hardware": "NVIDIA L4",
+  "seconds": 135.4586055278778,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r0/f4": {
+  "job_id": "13942149_19",
+  "hardware": "NVIDIA L4",
+  "seconds": 140.029381275177,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r1/f0": {
+  "job_id": "13942149_20",
+  "hardware": "NVIDIA L4",
+  "seconds": 122.8169846534729,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r1/f1": {
+  "job_id": "13942149_21",
+  "hardware": "NVIDIA L4",
+  "seconds": 138.15023493766785,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r1/f2": {
+  "job_id": "13942149_22",
+  "hardware": "NVIDIA L4",
+  "seconds": 139.8032932281494,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r1/f3": {
+  "job_id": "13942149_23",
+  "hardware": "NVIDIA L4",
+  "seconds": 137.56479740142822,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r1/f4": {
+  "job_id": "13942149_24",
+  "hardware": "NVIDIA L4",
+  "seconds": 135.28487372398376,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r2/f0": {
+  "job_id": "13942149_25",
+  "hardware": "NVIDIA L4",
+  "seconds": 137.63350462913513,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r2/f1": {
+  "job_id": "13942149_26",
+  "hardware": "NVIDIA L4",
+  "seconds": 140.85315418243408,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r2/f2": {
+  "job_id": "13942149_27",
+  "hardware": "NVIDIA L4",
+  "seconds": 137.44926500320435,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r2/f3": {
+  "job_id": "13942149_28",
+  "hardware": "NVIDIA L4",
+  "seconds": 138.40873551368713,
+  "source": "log"
+ },
+ "togl-fm/togl_regstrong/r2/f4": {
+  "job_id": "13942149_29",
+  "hardware": "NVIDIA L4",
+  "seconds": 137.64568424224854,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r0/f0": {
+  "job_id": "13944842_0",
+  "hardware": "NVIDIA L4",
+  "seconds": 153.91619491577148,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r0/f1": {
+  "job_id": "13944842_1",
+  "hardware": "NVIDIA L4",
+  "seconds": 149.89212346076965,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r0/f2": {
+  "job_id": "13944842_2",
+  "hardware": "NVIDIA L4",
+  "seconds": 163.96024465560913,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r0/f3": {
+  "job_id": "13944842_3",
+  "hardware": "NVIDIA L4",
+  "seconds": 151.00646924972534,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r0/f4": {
+  "job_id": "13944842_4",
+  "hardware": "NVIDIA L4",
+  "seconds": 157.53404331207275,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r1/f0": {
+  "job_id": "13944842_5",
+  "hardware": "NVIDIA L4",
+  "seconds": 151.16639614105225,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r1/f1": {
+  "job_id": "13944842_6",
+  "hardware": "NVIDIA L4",
+  "seconds": 153.20250058174133,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r1/f2": {
+  "job_id": "13944842_7",
+  "hardware": "NVIDIA L4",
+  "seconds": 150.9455635547638,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r1/f3": {
+  "job_id": "13944842_8",
+  "hardware": "NVIDIA L4",
+  "seconds": 154.20630478858948,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r1/f4": {
+  "job_id": "13944842_9",
+  "hardware": "NVIDIA L4",
+  "seconds": 151.01365423202515,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r2/f0": {
+  "job_id": "13944842_10",
+  "hardware": "NVIDIA L4",
+  "seconds": 152.416344165802,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r2/f1": {
+  "job_id": "13944842_11",
+  "hardware": "NVIDIA L4",
+  "seconds": 163.78440380096436,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r2/f2": {
+  "job_id": "13944842_12",
+  "hardware": "NVIDIA L4",
+  "seconds": 152.82423901557922,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r2/f3": {
+  "job_id": "13944842_13",
+  "hardware": "NVIDIA L4",
+  "seconds": 152.40907645225525,
+  "source": "log"
+ },
+ "togl-fm/togl_regv2/r2/f4": {
+  "job_id": "13944842_14",
+  "hardware": "NVIDIA L4",
+  "seconds": 156.33796644210815,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r0/f0": {
+  "job_id": "13942149_0",
+  "hardware": "NVIDIA L4",
+  "seconds": 140.4001805782318,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r0/f1": {
+  "job_id": "13942149_1",
+  "hardware": "NVIDIA L4",
+  "seconds": 135.2065179347992,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r0/f2": {
+  "job_id": "13942149_2",
+  "hardware": "NVIDIA L4",
+  "seconds": 137.23337483406067,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r0/f3": {
+  "job_id": "13942149_3",
+  "hardware": "NVIDIA L4",
+  "seconds": 134.90603947639465,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r0/f4": {
+  "job_id": "13942149_4",
+  "hardware": "NVIDIA L4",
+  "seconds": 139.85503315925598,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r1/f0": {
+  "job_id": "13942149_5",
+  "hardware": "NVIDIA L4",
+  "seconds": 139.1434350013733,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r1/f1": {
+  "job_id": "13942149_6",
+  "hardware": "NVIDIA L4",
+  "seconds": 138.19594049453735,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r1/f2": {
+  "job_id": "13942149_7",
+  "hardware": "NVIDIA L4",
+  "seconds": 146.9817066192627,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r1/f3": {
+  "job_id": "13942149_8",
+  "hardware": "NVIDIA L4",
+  "seconds": 137.19069814682007,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r1/f4": {
+  "job_id": "13942149_9",
+  "hardware": "NVIDIA L4",
+  "seconds": 135.85714745521545,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r2/f0": {
+  "job_id": "13942149_10",
+  "hardware": "NVIDIA L4",
+  "seconds": 138.50520849227905,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r2/f1": {
+  "job_id": "13942149_11",
+  "hardware": "NVIDIA L4",
+  "seconds": 136.2820589542389,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r2/f2": {
+  "job_id": "13942149_12",
+  "hardware": "NVIDIA L4",
+  "seconds": 139.52681827545166,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r2/f3": {
+  "job_id": "13942149_13",
+  "hardware": "NVIDIA L4",
+  "seconds": 138.66502714157104,
+  "source": "log"
+ },
+ "togl-fm/togl_regweak/r2/f4": {
+  "job_id": "13942149_14",
+  "hardware": "NVIDIA L4",
+  "seconds": 136.656583070755,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r0/f0": {
+  "job_id": "13945423_30",
+  "hardware": "NVIDIA L4",
+  "seconds": 86.10396933555603,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r0/f1": {
+  "job_id": "13945423_31",
+  "hardware": "NVIDIA L4",
+  "seconds": 81.91958355903625,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r0/f2": {
+  "job_id": "13945423_32",
+  "hardware": "NVIDIA L4",
+  "seconds": 82.65759944915771,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r0/f3": {
+  "job_id": "13945423_33",
+  "hardware": "NVIDIA L4",
+  "seconds": 81.79390740394592,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r0/f4": {
+  "job_id": "13945423_34",
+  "hardware": "NVIDIA L4",
+  "seconds": 84.91590619087219,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r1/f0": {
+  "job_id": "13945423_35",
+  "hardware": "NVIDIA L4",
+  "seconds": 80.44557571411133,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r1/f1": {
+  "job_id": "13945423_36",
+  "hardware": "NVIDIA L4",
+  "seconds": 83.201993227005,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r1/f2": {
+  "job_id": "13945423_37",
+  "hardware": "NVIDIA L4",
+  "seconds": 81.02347111701965,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r1/f3": {
+  "job_id": "13945423_38",
+  "hardware": "NVIDIA L4",
+  "seconds": 84.10437178611755,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r1/f4": {
+  "job_id": "13945423_39",
+  "hardware": "NVIDIA L4",
+  "seconds": 79.88794732093811,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r2/f0": {
+  "job_id": "13945423_40",
+  "hardware": "NVIDIA L4",
+  "seconds": 83.34595346450806,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r2/f1": {
+  "job_id": "13945423_41",
+  "hardware": "NVIDIA L4",
+  "seconds": 82.88145422935486,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r2/f2": {
+  "job_id": "13945423_42",
+  "hardware": "NVIDIA L4",
+  "seconds": 83.09633946418762,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r2/f3": {
+  "job_id": "13945423_43",
+  "hardware": "NVIDIA L4",
+  "seconds": 85.3852469921112,
+  "source": "log"
+ },
+ "togl-minimal-sym/control/r2/f4": {
+  "job_id": "13945423_44",
+  "hardware": "NVIDIA L4",
+  "seconds": 80.80311632156372,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r0/f0": {
+  "job_id": "13945423_75",
+  "hardware": "NVIDIA L4",
+  "seconds": 104.52839732170105,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r0/f1": {
+  "job_id": "13945423_76",
+  "hardware": "NVIDIA L4",
+  "seconds": 99.52895998954773,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r0/f2": {
+  "job_id": "13945423_77",
+  "hardware": "NVIDIA L4",
+  "seconds": 99.50838923454285,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r0/f3": {
+  "job_id": "13945423_78",
+  "hardware": "NVIDIA L4",
+  "seconds": 99.95080804824829,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r0/f4": {
+  "job_id": "13945423_79",
+  "hardware": "NVIDIA L4",
+  "seconds": 102.1397533416748,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r1/f0": {
+  "job_id": "13945423_80",
+  "hardware": "NVIDIA L4",
+  "seconds": 97.16507148742676,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r1/f1": {
+  "job_id": "13945423_81",
+  "hardware": "NVIDIA L4",
+  "seconds": 101.09786558151245,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r1/f2": {
+  "job_id": "13945423_82",
+  "hardware": "NVIDIA L4",
+  "seconds": 101.31982016563416,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r1/f3": {
+  "job_id": "13945423_83",
+  "hardware": "NVIDIA L4",
+  "seconds": 101.98828935623169,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r1/f4": {
+  "job_id": "13945423_84",
+  "hardware": "NVIDIA L4",
+  "seconds": 100.80066537857056,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r2/f0": {
+  "job_id": "13945423_85",
+  "hardware": "NVIDIA L4",
+  "seconds": 99.47610116004944,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r2/f1": {
+  "job_id": "13945423_86",
+  "hardware": "NVIDIA L4",
+  "seconds": 99.58934831619263,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r2/f2": {
+  "job_id": "13945423_87",
+  "hardware": "NVIDIA L4",
+  "seconds": 104.18895244598389,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r2/f3": {
+  "job_id": "13945423_88",
+  "hardware": "NVIDIA L4",
+  "seconds": 101.68295764923096,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regstrong/r2/f4": {
+  "job_id": "13945423_89",
+  "hardware": "NVIDIA L4",
+  "seconds": 102.75761771202087,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r0/f0": {
+  "job_id": "13945424_105",
+  "hardware": "NVIDIA L4",
+  "seconds": 108.68304896354675,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r0/f1": {
+  "job_id": "13945424_106",
+  "hardware": "NVIDIA L4",
+  "seconds": 105.72123146057129,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r0/f2": {
+  "job_id": "13945424_107",
+  "hardware": "NVIDIA L4",
+  "seconds": 105.61552953720093,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r0/f3": {
+  "job_id": "13945424_108",
+  "hardware": "NVIDIA L4",
+  "seconds": 104.03725910186768,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r0/f4": {
+  "job_id": "13945424_109",
+  "hardware": "NVIDIA L4",
+  "seconds": 107.89548015594482,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r1/f0": {
+  "job_id": "13945424_110",
+  "hardware": "NVIDIA L4",
+  "seconds": 107.69250416755676,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r1/f1": {
+  "job_id": "13945424_111",
+  "hardware": "NVIDIA L4",
+  "seconds": 105.98072695732117,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r1/f2": {
+  "job_id": "13945424_112",
+  "hardware": "NVIDIA L4",
+  "seconds": 105.84767580032349,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r1/f3": {
+  "job_id": "13945424_113",
+  "hardware": "NVIDIA L4",
+  "seconds": 107.41075348854065,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r1/f4": {
+  "job_id": "13945424_114",
+  "hardware": "NVIDIA L4",
+  "seconds": 105.29005861282349,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r2/f0": {
+  "job_id": "13945424_115",
+  "hardware": "NVIDIA L4",
+  "seconds": 105.64151406288147,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r2/f1": {
+  "job_id": "13945424_116",
+  "hardware": "NVIDIA L4",
+  "seconds": 106.05335807800293,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r2/f2": {
+  "job_id": "13945424_117",
+  "hardware": "NVIDIA L4",
+  "seconds": 107.93879055976868,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r2/f3": {
+  "job_id": "13945424_118",
+  "hardware": "NVIDIA L4",
+  "seconds": 107.43502235412598,
+  "source": "log"
+ },
+ "togl-minimal-sym/control_regv2/r2/f4": {
+  "job_id": "13945424_119",
+  "hardware": "NVIDIA L4",
+  "seconds": 107.12066388130188,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r0/f0": {
+  "job_id": "13945683_0",
+  "hardware": "NVIDIA L4",
+  "seconds": 305.8202850818634,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r0/f1": {
+  "job_id": "13945683_1",
+  "hardware": "NVIDIA L4",
+  "seconds": 298.84956669807434,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r0/f2": {
+  "job_id": "13945683_2",
+  "hardware": "NVIDIA L4",
+  "seconds": 333.19566321372986,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r0/f3": {
+  "job_id": "13945683_3",
+  "hardware": "NVIDIA L4",
+  "seconds": 352.49445962905884,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r0/f4": {
+  "job_id": "13945683_4",
+  "hardware": "NVIDIA L4",
+  "seconds": 349.3531496524811,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r1/f0": {
+  "job_id": "13945683_5",
+  "hardware": "NVIDIA L4",
+  "seconds": 333.73494148254395,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r1/f1": {
+  "job_id": "13945683_6",
+  "hardware": "NVIDIA L4",
+  "seconds": 317.0440208911896,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r1/f2": {
+  "job_id": "13945683_7",
+  "hardware": "NVIDIA L4",
+  "seconds": 311.9269652366638,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r1/f3": {
+  "job_id": "13945683_8",
+  "hardware": "NVIDIA L4",
+  "seconds": 305.408394575119,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r1/f4": {
+  "job_id": "13945683_9",
+  "hardware": "NVIDIA L4",
+  "seconds": 335.682843208313,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r2/f0": {
+  "job_id": "13945683_10",
+  "hardware": "NVIDIA L4",
+  "seconds": 343.5390965938568,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r2/f1": {
+  "job_id": "13945683_11",
+  "hardware": "NVIDIA L4",
+  "seconds": 333.3493368625641,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r2/f2": {
+  "job_id": "13945683_12",
+  "hardware": "NVIDIA L4",
+  "seconds": 294.4020209312439,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r2/f3": {
+  "job_id": "13945683_13",
+  "hardware": "NVIDIA L4",
+  "seconds": 322.56230306625366,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl/r2/f4": {
+  "job_id": "13945683_14",
+  "hardware": "NVIDIA L4",
+  "seconds": 323.57868814468384,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r0/f0": {
+  "job_id": "13945943_0",
+  "hardware": "NVIDIA L4",
+  "seconds": 582.6190667152405,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r0/f1": {
+  "job_id": "13945943_1",
+  "hardware": "NVIDIA L4",
+  "seconds": 531.5322349071503,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r0/f2": {
+  "job_id": "13945943_2",
+  "hardware": "NVIDIA L4",
+  "seconds": 526.1159608364105,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r0/f3": {
+  "job_id": "13945943_3",
+  "hardware": "NVIDIA L4",
+  "seconds": 606.3634564876556,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r0/f4": {
+  "job_id": "13945943_4",
+  "hardware": "NVIDIA L4",
+  "seconds": 539.131019115448,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r1/f0": {
+  "job_id": "13945943_5",
+  "hardware": "NVIDIA L4",
+  "seconds": 517.4175300598145,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r1/f1": {
+  "job_id": "13945943_6",
+  "hardware": "NVIDIA L4",
+  "seconds": 553.6930572986603,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r1/f3": {
+  "job_id": "13946446_8",
+  "hardware": "cpu",
+  "seconds": 4001.712102651596,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r1/f4": {
+  "job_id": "13946446_9",
+  "hardware": "cpu",
+  "seconds": 3452.7678821086884,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r2/f0": {
+  "job_id": "13946446_10",
+  "hardware": "cpu",
+  "seconds": 3934.641672849655,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r2/f1": {
+  "job_id": "13946446_11",
+  "hardware": "cpu",
+  "seconds": 3906.384601831436,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r2/f2": {
+  "job_id": "13946446_12",
+  "hardware": "cpu",
+  "seconds": 3893.4456102848053,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r2/f3": {
+  "job_id": "13946446_13",
+  "hardware": "cpu",
+  "seconds": 3843.677883386612,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h01/r2/f4": {
+  "job_id": "13946446_14",
+  "hardware": "cpu",
+  "seconds": 3978.1453578472137,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r0/f0": {
+  "job_id": "13946446_15",
+  "hardware": "cpu",
+  "seconds": 2241.584883451462,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r0/f1": {
+  "job_id": "13946446_16",
+  "hardware": "cpu",
+  "seconds": 2196.010097026825,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r0/f2": {
+  "job_id": "13946446_17",
+  "hardware": "cpu",
+  "seconds": 2230.387311697006,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r0/f3": {
+  "job_id": "13946446_18",
+  "hardware": "cpu",
+  "seconds": 2225.9658663272858,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r0/f4": {
+  "job_id": "13946446_19",
+  "hardware": "cpu",
+  "seconds": 2248.728816509247,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r1/f0": {
+  "job_id": "13946446_20",
+  "hardware": "cpu",
+  "seconds": 2147.3735344409943,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r1/f1": {
+  "job_id": "13946446_21",
+  "hardware": "cpu",
+  "seconds": 2246.851133108139,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r1/f2": {
+  "job_id": "13946446_22",
+  "hardware": "cpu",
+  "seconds": 2177.526804447174,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r1/f3": {
+  "job_id": "13946446_23",
+  "hardware": "cpu",
+  "seconds": 2231.2146496772766,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r1/f4": {
+  "job_id": "13946446_24",
+  "hardware": "cpu",
+  "seconds": 2247.998395204544,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r2/f0": {
+  "job_id": "13946446_25",
+  "hardware": "cpu",
+  "seconds": 1172.1053400039673,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r2/f1": {
+  "job_id": "13946446_26",
+  "hardware": "cpu",
+  "seconds": 1222.562502861023,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r2/f2": {
+  "job_id": "13946446_27",
+  "hardware": "cpu",
+  "seconds": 1147.9216504096985,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r2/f3": {
+  "job_id": "13946446_28",
+  "hardware": "cpu",
+  "seconds": 2165.9533338546753,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_h1/r2/f4": {
+  "job_id": "13946446_29",
+  "hardware": "cpu",
+  "seconds": 2126.0494101047516,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r0/f0": {
+  "job_id": "13945683_15",
+  "hardware": "NVIDIA L4",
+  "seconds": 353.4440207481384,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r0/f1": {
+  "job_id": "13945683_16",
+  "hardware": "NVIDIA L4",
+  "seconds": 330.7196831703186,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r0/f2": {
+  "job_id": "13945683_17",
+  "hardware": "NVIDIA L4",
+  "seconds": 336.3816156387329,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r0/f3": {
+  "job_id": "13945683_18",
+  "hardware": "NVIDIA L4",
+  "seconds": 327.48653268814087,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r0/f4": {
+  "job_id": "13945683_19",
+  "hardware": "NVIDIA L4",
+  "seconds": 346.307879447937,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r1/f0": {
+  "job_id": "13945683_20",
+  "hardware": "NVIDIA L4",
+  "seconds": 323.56135535240173,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r1/f1": {
+  "job_id": "13945683_21",
+  "hardware": "NVIDIA L4",
+  "seconds": 341.58444380760193,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r1/f2": {
+  "job_id": "13945683_22",
+  "hardware": "NVIDIA L4",
+  "seconds": 345.4649407863617,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r1/f3": {
+  "job_id": "13945683_23",
+  "hardware": "NVIDIA L4",
+  "seconds": 349.86156964302063,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r1/f4": {
+  "job_id": "13945683_24",
+  "hardware": "NVIDIA L4",
+  "seconds": 341.7041940689087,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r2/f0": {
+  "job_id": "13945683_25",
+  "hardware": "NVIDIA L4",
+  "seconds": 350.13156914711,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r2/f1": {
+  "job_id": "13945683_26",
+  "hardware": "NVIDIA L4",
+  "seconds": 331.27234172821045,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r2/f2": {
+  "job_id": "13945683_27",
+  "hardware": "NVIDIA L4",
+  "seconds": 341.52914094924927,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r2/f3": {
+  "job_id": "13945683_28",
+  "hardware": "NVIDIA L4",
+  "seconds": 340.65663146972656,
+  "source": "log"
+ },
+ "togl-minimal-sym/gfl_values/r2/f4": {
+  "job_id": "13945683_29",
+  "hardware": "NVIDIA L4",
+  "seconds": 344.33571195602417,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r0/f0": {
+  "job_id": "13945423_0",
+  "hardware": "NVIDIA L4",
+  "seconds": 74.53005456924438,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r0/f1": {
+  "job_id": "13945423_1",
+  "hardware": "NVIDIA L4",
+  "seconds": 73.85063815116882,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r0/f2": {
+  "job_id": "13945423_2",
+  "hardware": "NVIDIA L4",
+  "seconds": 75.24447131156921,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r0/f3": {
+  "job_id": "13945423_3",
+  "hardware": "NVIDIA L4",
+  "seconds": 71.63485193252563,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r0/f4": {
+  "job_id": "13945423_4",
+  "hardware": "NVIDIA L4",
+  "seconds": 76.87184405326843,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r1/f0": {
+  "job_id": "13945423_5",
+  "hardware": "NVIDIA L4",
+  "seconds": 74.23648381233215,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r1/f1": {
+  "job_id": "13945423_6",
+  "hardware": "NVIDIA L4",
+  "seconds": 73.69347381591797,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r1/f2": {
+  "job_id": "13945423_7",
+  "hardware": "NVIDIA L4",
+  "seconds": 73.38835167884827,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r1/f3": {
+  "job_id": "13945423_8",
+  "hardware": "NVIDIA L4",
+  "seconds": 72.58667874336243,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r1/f4": {
+  "job_id": "13945423_9",
+  "hardware": "NVIDIA L4",
+  "seconds": 74.21139454841614,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r2/f0": {
+  "job_id": "13945423_10",
+  "hardware": "NVIDIA L4",
+  "seconds": 74.91126275062561,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r2/f1": {
+  "job_id": "13945423_11",
+  "hardware": "NVIDIA L4",
+  "seconds": 70.88299179077148,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r2/f2": {
+  "job_id": "13945423_12",
+  "hardware": "NVIDIA L4",
+  "seconds": 73.44578003883362,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r2/f3": {
+  "job_id": "13945423_13",
+  "hardware": "NVIDIA L4",
+  "seconds": 71.42554330825806,
+  "source": "log"
+ },
+ "togl-minimal-sym/gin/r2/f4": {
+  "job_id": "13945423_14",
+  "hardware": "NVIDIA L4",
+  "seconds": 70.82139229774475,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r0/f0": {
+  "job_id": "13945423_15",
+  "hardware": "NVIDIA L4",
+  "seconds": 254.595938205719,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r0/f1": {
+  "job_id": "13945423_16",
+  "hardware": "NVIDIA L4",
+  "seconds": 229.08894062042236,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r0/f2": {
+  "job_id": "13945423_17",
+  "hardware": "NVIDIA L4",
+  "seconds": 237.25486969947815,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r0/f3": {
+  "job_id": "13945423_18",
+  "hardware": "NVIDIA L4",
+  "seconds": 240.47801089286804,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r0/f4": {
+  "job_id": "13945423_19",
+  "hardware": "NVIDIA L4",
+  "seconds": 245.95260286331177,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r1/f0": {
+  "job_id": "13945423_20",
+  "hardware": "NVIDIA L4",
+  "seconds": 240.34620428085327,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r1/f1": {
+  "job_id": "13945423_21",
+  "hardware": "NVIDIA L4",
+  "seconds": 239.25991129875183,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r1/f2": {
+  "job_id": "13945423_22",
+  "hardware": "NVIDIA L4",
+  "seconds": 247.2575159072876,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r1/f3": {
+  "job_id": "13945423_23",
+  "hardware": "NVIDIA L4",
+  "seconds": 241.90927696228027,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r1/f4": {
+  "job_id": "13945423_24",
+  "hardware": "NVIDIA L4",
+  "seconds": 236.75009083747864,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r2/f0": {
+  "job_id": "13945423_25",
+  "hardware": "NVIDIA L4",
+  "seconds": 240.54850029945374,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r2/f1": {
+  "job_id": "13945423_26",
+  "hardware": "NVIDIA L4",
+  "seconds": 239.73207235336304,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r2/f2": {
+  "job_id": "13945423_27",
+  "hardware": "NVIDIA L4",
+  "seconds": 238.2052619457245,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r2/f3": {
+  "job_id": "13945423_28",
+  "hardware": "NVIDIA L4",
+  "seconds": 247.87943482398987,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl/r2/f4": {
+  "job_id": "13945423_29",
+  "hardware": "NVIDIA L4",
+  "seconds": 246.35289525985718,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r0/f0": {
+  "job_id": "13945423_60",
+  "hardware": "NVIDIA L4",
+  "seconds": 274.9028420448303,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r0/f1": {
+  "job_id": "13945423_61",
+  "hardware": "NVIDIA L4",
+  "seconds": 265.24271631240845,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r0/f2": {
+  "job_id": "13945423_62",
+  "hardware": "NVIDIA L4",
+  "seconds": 268.49573373794556,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r0/f3": {
+  "job_id": "13945423_63",
+  "hardware": "NVIDIA L4",
+  "seconds": 268.33878779411316,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r0/f4": {
+  "job_id": "13945423_64",
+  "hardware": "NVIDIA L4",
+  "seconds": 274.44672870635986,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r1/f0": {
+  "job_id": "13945423_65",
+  "hardware": "NVIDIA L4",
+  "seconds": 261.1112995147705,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r1/f1": {
+  "job_id": "13945423_66",
+  "hardware": "NVIDIA L4",
+  "seconds": 269.9368546009064,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r1/f2": {
+  "job_id": "13945423_67",
+  "hardware": "NVIDIA L4",
+  "seconds": 262.67086243629456,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r1/f3": {
+  "job_id": "13945423_68",
+  "hardware": "NVIDIA L4",
+  "seconds": 274.7148621082306,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r1/f4": {
+  "job_id": "13945423_69",
+  "hardware": "NVIDIA L4",
+  "seconds": 260.7659561634064,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r2/f0": {
+  "job_id": "13945423_70",
+  "hardware": "NVIDIA L4",
+  "seconds": 266.98408579826355,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r2/f1": {
+  "job_id": "13945423_71",
+  "hardware": "NVIDIA L4",
+  "seconds": 266.1246600151062,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r2/f2": {
+  "job_id": "13945423_72",
+  "hardware": "NVIDIA L4",
+  "seconds": 269.969229221344,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r2/f3": {
+  "job_id": "13945423_73",
+  "hardware": "NVIDIA L4",
+  "seconds": 266.2840573787689,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regstrong/r2/f4": {
+  "job_id": "13945423_74",
+  "hardware": "NVIDIA L4",
+  "seconds": 267.1580545902252,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r0/f0": {
+  "job_id": "13945424_90",
+  "hardware": "NVIDIA L4",
+  "seconds": 282.0097932815552,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r0/f1": {
+  "job_id": "13945424_91",
+  "hardware": "NVIDIA L4",
+  "seconds": 266.721875667572,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r0/f2": {
+  "job_id": "13945424_92",
+  "hardware": "NVIDIA L4",
+  "seconds": 266.41302013397217,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r0/f3": {
+  "job_id": "13945424_93",
+  "hardware": "NVIDIA L4",
+  "seconds": 259.95481991767883,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r0/f4": {
+  "job_id": "13945424_94",
+  "hardware": "NVIDIA L4",
+  "seconds": 279.8302481174469,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r1/f0": {
+  "job_id": "13945424_95",
+  "hardware": "NVIDIA L4",
+  "seconds": 269.0786380767822,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r1/f1": {
+  "job_id": "13945424_96",
+  "hardware": "NVIDIA L4",
+  "seconds": 280.61516427993774,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r1/f2": {
+  "job_id": "13945424_97",
+  "hardware": "NVIDIA L4",
+  "seconds": 272.2117850780487,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r1/f3": {
+  "job_id": "13945424_98",
+  "hardware": "NVIDIA L4",
+  "seconds": 272.80786299705505,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r1/f4": {
+  "job_id": "13945424_99",
+  "hardware": "NVIDIA L4",
+  "seconds": 271.7134704589844,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r2/f0": {
+  "job_id": "13945424_100",
+  "hardware": "NVIDIA L4",
+  "seconds": 284.2039997577667,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r2/f1": {
+  "job_id": "13945424_101",
+  "hardware": "NVIDIA L4",
+  "seconds": 275.4585072994232,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r2/f2": {
+  "job_id": "13945424_102",
+  "hardware": "NVIDIA L4",
+  "seconds": 277.9659402370453,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r2/f3": {
+  "job_id": "13945424_103",
+  "hardware": "NVIDIA L4",
+  "seconds": 274.09235882759094,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regv2/r2/f4": {
+  "job_id": "13945424_104",
+  "hardware": "NVIDIA L4",
+  "seconds": 269.37802290916443,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r0/f0": {
+  "job_id": "13945423_45",
+  "hardware": "NVIDIA L4",
+  "seconds": 270.27095770835876,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r0/f1": {
+  "job_id": "13945423_46",
+  "hardware": "NVIDIA L4",
+  "seconds": 264.43725204467773,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r0/f2": {
+  "job_id": "13945423_47",
+  "hardware": "NVIDIA L4",
+  "seconds": 262.1875698566437,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r0/f3": {
+  "job_id": "13945423_48",
+  "hardware": "NVIDIA L4",
+  "seconds": 268.97209334373474,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r0/f4": {
+  "job_id": "13945423_49",
+  "hardware": "NVIDIA L4",
+  "seconds": 281.63473200798035,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r1/f0": {
+  "job_id": "13945423_50",
+  "hardware": "NVIDIA L4",
+  "seconds": 264.72285294532776,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r1/f1": {
+  "job_id": "13945423_51",
+  "hardware": "NVIDIA L4",
+  "seconds": 268.3434910774231,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r1/f2": {
+  "job_id": "13945423_52",
+  "hardware": "NVIDIA L4",
+  "seconds": 265.25120210647583,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r1/f3": {
+  "job_id": "13945423_53",
+  "hardware": "NVIDIA L4",
+  "seconds": 273.6682040691376,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r1/f4": {
+  "job_id": "13945423_54",
+  "hardware": "NVIDIA L4",
+  "seconds": 266.2356400489807,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r2/f0": {
+  "job_id": "13945423_55",
+  "hardware": "NVIDIA L4",
+  "seconds": 273.6632659435272,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r2/f1": {
+  "job_id": "13945423_56",
+  "hardware": "NVIDIA L4",
+  "seconds": 261.08761835098267,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r2/f2": {
+  "job_id": "13945423_57",
+  "hardware": "NVIDIA L4",
+  "seconds": 263.61347794532776,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r2/f3": {
+  "job_id": "13945423_58",
+  "hardware": "NVIDIA L4",
+  "seconds": 265.71626901626587,
+  "source": "log"
+ },
+ "togl-minimal-sym/togl_regweak/r2/f4": {
+  "job_id": "13945423_59",
+  "hardware": "NVIDIA L4",
+  "seconds": 267.1464629173279,
+  "source": "log"
+ },
+ "togl-minimal/control/r0/f0": {
+  "job_id": "13941864_30",
+  "hardware": "cpu",
+  "seconds": 837.8913946151733,
+  "source": "log"
+ },
+ "togl-minimal/control/r0/f1": {
+  "job_id": "13941864_31",
+  "hardware": "cpu",
+  "seconds": 764.9001061916351,
+  "source": "log"
+ },
+ "togl-minimal/control/r0/f2": {
+  "job_id": "13941864_32",
+  "hardware": "cpu",
+  "seconds": 851.8727467060089,
+  "source": "log"
+ },
+ "togl-minimal/control/r0/f3": {
+  "job_id": "13941864_33",
+  "hardware": "cpu",
+  "seconds": 903.1639304161072,
+  "source": "log"
+ },
+ "togl-minimal/control/r0/f4": {
+  "job_id": "13941864_34",
+  "hardware": "cpu",
+  "seconds": 796.7870514392853,
+  "source": "log"
+ },
+ "togl-minimal/control/r1/f0": {
+  "job_id": "13941864_35",
+  "hardware": "cpu",
+  "seconds": 803.1355729103088,
+  "source": "log"
+ },
+ "togl-minimal/control/r1/f1": {
+  "job_id": "13941864_36",
+  "hardware": "cpu",
+  "seconds": 850.164155960083,
+  "source": "log"
+ },
+ "togl-minimal/control/r1/f2": {
+  "job_id": "13941864_37",
+  "hardware": "cpu",
+  "seconds": 804.7442469596863,
+  "source": "log"
+ },
+ "togl-minimal/control/r1/f3": {
+  "job_id": "13941864_38",
+  "hardware": "cpu",
+  "seconds": 921.9057450294495,
+  "source": "log"
+ },
+ "togl-minimal/control/r1/f4": {
+  "job_id": "13941864_39",
+  "hardware": "cpu",
+  "seconds": 790.8480467796326,
+  "source": "log"
+ },
+ "togl-minimal/control/r2/f0": {
+  "job_id": "13941864_40",
+  "hardware": "cpu",
+  "seconds": 851.0111865997314,
+  "source": "log"
+ },
+ "togl-minimal/control/r2/f1": {
+  "job_id": "13941864_41",
+  "hardware": "cpu",
+  "seconds": 862.4508638381958,
+  "source": "log"
+ },
+ "togl-minimal/control/r2/f2": {
+  "job_id": "13941864_42",
+  "hardware": "cpu",
+  "seconds": 777.3999583721161,
+  "source": "log"
+ },
+ "togl-minimal/control/r2/f3": {
+  "job_id": "13941864_43",
+  "hardware": "cpu",
+  "seconds": 848.969037771225,
+  "source": "log"
+ },
+ "togl-minimal/control/r2/f4": {
+  "job_id": "13941864_44",
+  "hardware": "cpu",
+  "seconds": 637.2291781902313,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r0/f0": {
+  "job_id": "13942147_30",
+  "hardware": "NVIDIA L4",
+  "seconds": 86.12449193000793,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r0/f1": {
+  "job_id": "13942147_31",
+  "hardware": "NVIDIA L4",
+  "seconds": 83.44613742828369,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r0/f2": {
+  "job_id": "13942147_32",
+  "hardware": "NVIDIA L4",
+  "seconds": 82.6278886795044,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r0/f3": {
+  "job_id": "13942147_33",
+  "hardware": "NVIDIA L4",
+  "seconds": 87.19103074073792,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r0/f4": {
+  "job_id": "13942147_34",
+  "hardware": "NVIDIA L4",
+  "seconds": 84.9050464630127,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r1/f0": {
+  "job_id": "13942147_35",
+  "hardware": "NVIDIA L4",
+  "seconds": 82.309011220932,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r1/f1": {
+  "job_id": "13942147_36",
+  "hardware": "NVIDIA L4",
+  "seconds": 84.43537616729736,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r1/f2": {
+  "job_id": "13942147_37",
+  "hardware": "NVIDIA L4",
+  "seconds": 83.67249870300293,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r1/f3": {
+  "job_id": "13942147_38",
+  "hardware": "NVIDIA L4",
+  "seconds": 85.36307835578918,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r1/f4": {
+  "job_id": "13942147_39",
+  "hardware": "NVIDIA L4",
+  "seconds": 82.7153913974762,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r2/f0": {
+  "job_id": "13942147_40",
+  "hardware": "NVIDIA L4",
+  "seconds": 83.7711443901062,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r2/f1": {
+  "job_id": "13942147_41",
+  "hardware": "NVIDIA L4",
+  "seconds": 86.46556258201599,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r2/f2": {
+  "job_id": "13942147_42",
+  "hardware": "NVIDIA L4",
+  "seconds": 83.35599064826965,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r2/f3": {
+  "job_id": "13942147_43",
+  "hardware": "NVIDIA L4",
+  "seconds": 84.20701193809509,
+  "source": "log"
+ },
+ "togl-minimal/control_regstrong/r2/f4": {
+  "job_id": "13942147_44",
+  "hardware": "NVIDIA L4",
+  "seconds": 83.27920961380005,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r0/f0": {
+  "job_id": "13944841_15",
+  "hardware": "NVIDIA L4",
+  "seconds": 93.28259038925171,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r0/f1": {
+  "job_id": "13944841_16",
+  "hardware": "NVIDIA L4",
+  "seconds": 88.52884578704834,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r0/f2": {
+  "job_id": "13944841_17",
+  "hardware": "NVIDIA L4",
+  "seconds": 89.27357172966003,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r0/f3": {
+  "job_id": "13944841_18",
+  "hardware": "NVIDIA L4",
+  "seconds": 89.31537103652954,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r0/f4": {
+  "job_id": "13944841_19",
+  "hardware": "NVIDIA L4",
+  "seconds": 98.91901302337646,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r1/f0": {
+  "job_id": "13944841_20",
+  "hardware": "NVIDIA L4",
+  "seconds": 89.6506462097168,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r1/f1": {
+  "job_id": "13944841_21",
+  "hardware": "NVIDIA L4",
+  "seconds": 91.30358910560608,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r1/f2": {
+  "job_id": "13944841_22",
+  "hardware": "NVIDIA L4",
+  "seconds": 90.44224977493286,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r1/f3": {
+  "job_id": "13944841_23",
+  "hardware": "NVIDIA L4",
+  "seconds": 99.28587603569031,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r1/f4": {
+  "job_id": "13944841_24",
+  "hardware": "NVIDIA L4",
+  "seconds": 89.74796628952026,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r2/f0": {
+  "job_id": "13944841_25",
+  "hardware": "NVIDIA L4",
+  "seconds": 90.8290741443634,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r2/f1": {
+  "job_id": "13944841_26",
+  "hardware": "NVIDIA L4",
+  "seconds": 91.3829243183136,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r2/f2": {
+  "job_id": "13944841_27",
+  "hardware": "NVIDIA L4",
+  "seconds": 90.79578065872192,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r2/f3": {
+  "job_id": "13944841_28",
+  "hardware": "NVIDIA L4",
+  "seconds": 90.71030402183533,
+  "source": "log"
+ },
+ "togl-minimal/control_regv2/r2/f4": {
+  "job_id": "13944841_29",
+  "hardware": "NVIDIA L4",
+  "seconds": 90.6519103050232,
+  "source": "log"
+ },
+ "togl-minimal/gin/r0/f0": {
+  "job_id": "13941864_0",
+  "hardware": "cpu",
+  "seconds": 624.8249182701111,
+  "source": "log"
+ },
+ "togl-minimal/gin/r0/f1": {
+  "job_id": "13941864_1",
+  "hardware": "cpu",
+  "seconds": 636.4919285774231,
+  "source": "log"
+ },
+ "togl-minimal/gin/r0/f2": {
+  "job_id": "13941864_2",
+  "hardware": "cpu",
+  "seconds": 645.5625314712524,
+  "source": "log"
+ },
+ "togl-minimal/gin/r0/f3": {
+  "job_id": "13941864_3",
+  "hardware": "cpu",
+  "seconds": 667.483784198761,
+  "source": "log"
+ },
+ "togl-minimal/gin/r0/f4": {
+  "job_id": "13941864_4",
+  "hardware": "cpu",
+  "seconds": 674.2275519371033,
+  "source": "log"
+ },
+ "togl-minimal/gin/r1/f0": {
+  "job_id": "13941864_5",
+  "hardware": "cpu",
+  "seconds": 652.2152318954468,
+  "source": "log"
+ },
+ "togl-minimal/gin/r1/f1": {
+  "job_id": "13941864_6",
+  "hardware": "cpu",
+  "seconds": 635.1062421798706,
+  "source": "log"
+ },
+ "togl-minimal/gin/r1/f2": {
+  "job_id": "13941864_7",
+  "hardware": "cpu",
+  "seconds": 650.6843600273132,
+  "source": "log"
+ },
+ "togl-minimal/gin/r1/f3": {
+  "job_id": "13941864_8",
+  "hardware": "cpu",
+  "seconds": 732.4106526374817,
+  "source": "log"
+ },
+ "togl-minimal/gin/r1/f4": {
+  "job_id": "13941864_9",
+  "hardware": "cpu",
+  "seconds": 674.6956188678741,
+  "source": "log"
+ },
+ "togl-minimal/gin/r2/f0": {
+  "job_id": "13941864_10",
+  "hardware": "cpu",
+  "seconds": 692.6183507442474,
+  "source": "log"
+ },
+ "togl-minimal/gin/r2/f1": {
+  "job_id": "13941864_11",
+  "hardware": "cpu",
+  "seconds": 677.3393225669861,
+  "source": "log"
+ },
+ "togl-minimal/gin/r2/f2": {
+  "job_id": "13941864_12",
+  "hardware": "cpu",
+  "seconds": 686.8335409164429,
+  "source": "log"
+ },
+ "togl-minimal/gin/r2/f3": {
+  "job_id": "13941864_13",
+  "hardware": "cpu",
+  "seconds": 673.908429145813,
+  "source": "log"
+ },
+ "togl-minimal/gin/r2/f4": {
+  "job_id": "13941864_14",
+  "hardware": "cpu",
+  "seconds": 653.6380298137665,
+  "source": "log"
+ },
+ "togl-minimal/togl/r0/f0": {
+  "job_id": "13941864_15",
+  "hardware": "cpu",
+  "seconds": 914.4751300811768,
+  "source": "log"
+ },
+ "togl-minimal/togl/r0/f1": {
+  "job_id": "13941864_16",
+  "hardware": "cpu",
+  "seconds": 959.8776879310608,
+  "source": "log"
+ },
+ "togl-minimal/togl/r0/f2": {
+  "job_id": "13941864_17",
+  "hardware": "cpu",
+  "seconds": 980.6378197669983,
+  "source": "log"
+ },
+ "togl-minimal/togl/r0/f3": {
+  "job_id": "13941864_18",
+  "hardware": "cpu",
+  "seconds": 979.3127288818359,
+  "source": "log"
+ },
+ "togl-minimal/togl/r0/f4": {
+  "job_id": "13941864_19",
+  "hardware": "cpu",
+  "seconds": 964.1391832828522,
+  "source": "log"
+ },
+ "togl-minimal/togl/r1/f0": {
+  "job_id": "13941864_20",
+  "hardware": "cpu",
+  "seconds": 933.9634673595428,
+  "source": "log"
+ },
+ "togl-minimal/togl/r1/f1": {
+  "job_id": "13941864_21",
+  "hardware": "cpu",
+  "seconds": 973.9596586227417,
+  "source": "log"
+ },
+ "togl-minimal/togl/r1/f2": {
+  "job_id": "13941864_22",
+  "hardware": "cpu",
+  "seconds": 913.3716487884521,
+  "source": "log"
+ },
+ "togl-minimal/togl/r1/f3": {
+  "job_id": "13941864_23",
+  "hardware": "cpu",
+  "seconds": 927.8194715976715,
+  "source": "log"
+ },
+ "togl-minimal/togl/r1/f4": {
+  "job_id": "13941864_24",
+  "hardware": "cpu",
+  "seconds": 972.943151473999,
+  "source": "log"
+ },
+ "togl-minimal/togl/r2/f0": {
+  "job_id": "13941864_25",
+  "hardware": "cpu",
+  "seconds": 947.2492651939392,
+  "source": "log"
+ },
+ "togl-minimal/togl/r2/f1": {
+  "job_id": "13941864_26",
+  "hardware": "cpu",
+  "seconds": 933.8659336566925,
+  "source": "log"
+ },
+ "togl-minimal/togl/r2/f2": {
+  "job_id": "13941864_27",
+  "hardware": "cpu",
+  "seconds": 949.8045682907104,
+  "source": "log"
+ },
+ "togl-minimal/togl/r2/f3": {
+  "job_id": "13941864_28",
+  "hardware": "cpu",
+  "seconds": 973.5876145362854,
+  "source": "log"
+ },
+ "togl-minimal/togl/r2/f4": {
+  "job_id": "13941864_29",
+  "hardware": "cpu",
+  "seconds": 928.0682163238525,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r0/f0": {
+  "job_id": "13942147_15",
+  "hardware": "NVIDIA L4",
+  "seconds": 205.1582396030426,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r0/f1": {
+  "job_id": "13942147_16",
+  "hardware": "NVIDIA L4",
+  "seconds": 193.02627325057983,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r0/f2": {
+  "job_id": "13942147_17",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.89587664604187,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r0/f3": {
+  "job_id": "13942147_18",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.29746675491333,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r0/f4": {
+  "job_id": "13942147_19",
+  "hardware": "NVIDIA L4",
+  "seconds": 202.3247938156128,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r1/f0": {
+  "job_id": "13942147_20",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.81507015228271,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r1/f1": {
+  "job_id": "13942147_21",
+  "hardware": "NVIDIA L4",
+  "seconds": 200.3931257724762,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r1/f2": {
+  "job_id": "13942147_22",
+  "hardware": "NVIDIA L4",
+  "seconds": 195.84061884880066,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r1/f3": {
+  "job_id": "13942147_23",
+  "hardware": "NVIDIA L4",
+  "seconds": 201.64927124977112,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r1/f4": {
+  "job_id": "13942147_24",
+  "hardware": "NVIDIA L4",
+  "seconds": 193.55995345115662,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r2/f0": {
+  "job_id": "13942147_25",
+  "hardware": "NVIDIA L4",
+  "seconds": 198.08674454689026,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r2/f1": {
+  "job_id": "13942147_26",
+  "hardware": "NVIDIA L4",
+  "seconds": 194.87159848213196,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r2/f2": {
+  "job_id": "13942147_27",
+  "hardware": "NVIDIA L4",
+  "seconds": 199.95157623291016,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r2/f3": {
+  "job_id": "13942147_28",
+  "hardware": "NVIDIA L4",
+  "seconds": 199.0641369819641,
+  "source": "log"
+ },
+ "togl-minimal/togl_regstrong/r2/f4": {
+  "job_id": "13942147_29",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.67185640335083,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r0/f0": {
+  "job_id": "13944841_0",
+  "hardware": "NVIDIA L4",
+  "seconds": 232.3303337097168,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r0/f1": {
+  "job_id": "13944841_1",
+  "hardware": "NVIDIA L4",
+  "seconds": 224.29328227043152,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r0/f2": {
+  "job_id": "13944841_2",
+  "hardware": "NVIDIA L4",
+  "seconds": 244.4088191986084,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r0/f3": {
+  "job_id": "13944841_3",
+  "hardware": "NVIDIA L4",
+  "seconds": 224.43659687042236,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r0/f4": {
+  "job_id": "13944841_4",
+  "hardware": "NVIDIA L4",
+  "seconds": 232.34029626846313,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r1/f0": {
+  "job_id": "13944841_5",
+  "hardware": "NVIDIA L4",
+  "seconds": 225.99687147140503,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r1/f1": {
+  "job_id": "13944841_6",
+  "hardware": "NVIDIA L4",
+  "seconds": 231.80960941314697,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r1/f2": {
+  "job_id": "13944841_7",
+  "hardware": "NVIDIA L4",
+  "seconds": 228.00565576553345,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r1/f3": {
+  "job_id": "13944841_8",
+  "hardware": "NVIDIA L4",
+  "seconds": 229.34584712982178,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r1/f4": {
+  "job_id": "13944841_9",
+  "hardware": "NVIDIA L4",
+  "seconds": 230.23762154579163,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r2/f0": {
+  "job_id": "13944841_10",
+  "hardware": "NVIDIA L4",
+  "seconds": 217.0300817489624,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r2/f1": {
+  "job_id": "13944841_11",
+  "hardware": "NVIDIA L4",
+  "seconds": 215.55839467048645,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r2/f2": {
+  "job_id": "13944841_12",
+  "hardware": "NVIDIA L4",
+  "seconds": 215.95985555648804,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r2/f3": {
+  "job_id": "13944841_13",
+  "hardware": "NVIDIA L4",
+  "seconds": 217.8795657157898,
+  "source": "log"
+ },
+ "togl-minimal/togl_regv2/r2/f4": {
+  "job_id": "13944841_14",
+  "hardware": "NVIDIA L4",
+  "seconds": 215.64327597618103,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r0/f0": {
+  "job_id": "13942147_0",
+  "hardware": "NVIDIA L4",
+  "seconds": 205.2736268043518,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r0/f1": {
+  "job_id": "13942147_1",
+  "hardware": "NVIDIA L4",
+  "seconds": 195.23325562477112,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r0/f2": {
+  "job_id": "13942147_2",
+  "hardware": "NVIDIA L4",
+  "seconds": 197.9241783618927,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r0/f3": {
+  "job_id": "13942147_3",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.11580657958984,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r0/f4": {
+  "job_id": "13942147_4",
+  "hardware": "NVIDIA L4",
+  "seconds": 202.59993982315063,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r1/f0": {
+  "job_id": "13942147_5",
+  "hardware": "NVIDIA L4",
+  "seconds": 197.24752116203308,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r1/f1": {
+  "job_id": "13942147_6",
+  "hardware": "NVIDIA L4",
+  "seconds": 199.49306106567383,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r1/f2": {
+  "job_id": "13942147_7",
+  "hardware": "NVIDIA L4",
+  "seconds": 200.5843424797058,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r1/f3": {
+  "job_id": "13942147_8",
+  "hardware": "NVIDIA L4",
+  "seconds": 200.63283014297485,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r1/f4": {
+  "job_id": "13942147_9",
+  "hardware": "NVIDIA L4",
+  "seconds": 196.5748381614685,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r2/f0": {
+  "job_id": "13942147_10",
+  "hardware": "NVIDIA L4",
+  "seconds": 197.9310019016266,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r2/f1": {
+  "job_id": "13942147_11",
+  "hardware": "NVIDIA L4",
+  "seconds": 193.90244817733765,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r2/f2": {
+  "job_id": "13942147_12",
+  "hardware": "NVIDIA L4",
+  "seconds": 198.64991903305054,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r2/f3": {
+  "job_id": "13942147_13",
+  "hardware": "NVIDIA L4",
+  "seconds": 199.43583345413208,
+  "source": "log"
+ },
+ "togl-minimal/togl_regweak/r2/f4": {
+  "job_id": "13942147_14",
+  "hardware": "NVIDIA L4",
+  "seconds": 198.15468740463257,
+  "source": "log"
+ }
+}
