@@ -132,15 +132,15 @@ The local studies take the closed disc of radius **150 µm** around each cell
 
 | dates | study | design | in one line |
 |---|---|---|---|
-| 2026-11-16/17 | [delaunay-density-slices](delaunay-density-slices/README.md) | verdict | density slices do not beat density for healthy vs cirrhosis |
-| 2026-11-18 | [gtex-liver-pathology-slices](gtex-liver-pathology-slices/README.md) | descriptive | all 594 slides: PC1 is density, and cirrhosis separates along the densest-decile share |
-| 2026-11-18/19 | [gtex-liver-pathology-pssk](gtex-liver-pathology-pssk/README.md) | descriptive | another kernel on the persistence diagrams gives the same picture |
-| 2026-11-19/20 | [gtex-liver-celltype-slices](gtex-liver-celltype-slices/README.md) | verdict and holdout | topology per cell type helps only through the cell counts |
-| 2026-11-20 to 23 | [gtex-liver-chromatic-domains](gtex-liver-chromatic-domains/README.md) | verdict (pilot) | local arrangement of cell types gives no recurring domains |
-| 2026-11-23 | [gtex-liver-emeans-neighbourhoods](gtex-liver-emeans-neighbourhoods/README.md) | descriptive | every cell's neighbourhood clustered; three broad types |
-| 2026-11-23 | [gtex-liver-class-curves-fpca](gtex-liver-class-curves-fpca/README.md) | verdict and holdout | the fPCA of each class's density curve does not beat D+C: level by the rule, below it in every repeat |
-| 2026-11-24/25 | [betti-fpca-regression-benchmark](betti-fpca-regression-benchmark/README.md) | verdict | outside the liver: regression on Betti-curve fPCA scores is below a persistence-diagram kernel on all three of that kernel's published tasks |
-| 2026-11-27 to 30 | [gtex-liver-topo-gnn](gtex-liver-topo-gnn/README.md) | verdict (Phase 1), exploratory (Phase 2) | [Phase 0, 1 and 1b report](gtex-liver-topo-gnn/report_phase1.html): fixed persistent homology of a scar-proxy field is NO-GO against composition controls; [Phase 2 report](gtex-liver-topo-gnn/report_phase2.html): learned filtrations (TOGL, GFL) are exploratory, mostly within noise of their matched controls |
+| 2026-11-16/17 | [delaunay-density-slices](delaunay-density-slices/README.md) · [report](delaunay-density-slices/report.html) | verdict | density slices do not beat density for healthy vs cirrhosis |
+| 2026-11-18 | [gtex-liver-pathology-slices](gtex-liver-pathology-slices/README.md) · [report](gtex-liver-pathology-slices/report.html) | descriptive | all 594 slides: PC1 is density, and cirrhosis separates along the densest-decile share |
+| 2026-11-18/19 | [gtex-liver-pathology-pssk](gtex-liver-pathology-pssk/README.md) · [report](gtex-liver-pathology-pssk/report.html) | descriptive | another kernel on the persistence diagrams gives the same picture |
+| 2026-11-19/20 | [gtex-liver-celltype-slices](gtex-liver-celltype-slices/README.md) · [report](gtex-liver-celltype-slices/report.html) | verdict and holdout | topology per cell type helps only through the cell counts |
+| 2026-11-20 to 23 | [gtex-liver-chromatic-domains](gtex-liver-chromatic-domains/README.md) · [report](gtex-liver-chromatic-domains/report.html) | verdict (pilot) | local arrangement of cell types gives no recurring domains |
+| 2026-11-23 | [gtex-liver-emeans-neighbourhoods](gtex-liver-emeans-neighbourhoods/README.md) · [report](gtex-liver-emeans-neighbourhoods/report.html) | descriptive | every cell's neighbourhood clustered; three broad types |
+| 2026-11-23 | [gtex-liver-class-curves-fpca](gtex-liver-class-curves-fpca/README.md) · [report](gtex-liver-class-curves-fpca/report.html) | verdict and holdout | the fPCA of each class's density curve does not beat D+C: level by the rule, below it in every repeat |
+| 2026-11-24/25 | [betti-fpca-regression-benchmark](betti-fpca-regression-benchmark/README.md) · [report](betti-fpca-regression-benchmark/report.html) | verdict | outside the liver: regression on Betti-curve fPCA scores is below a persistence-diagram kernel on all three of that kernel's published tasks |
+| 2026-11-27 to 30 | [gtex-liver-topo-gnn](gtex-liver-topo-gnn/README.md) · [report 1](gtex-liver-topo-gnn/report_phase1.html) · [report 2](gtex-liver-topo-gnn/report_phase2.html) | verdict (Phase 1), exploratory (Phase 2) | [Phase 0, 1 and 1b report](gtex-liver-topo-gnn/report_phase1.html): fixed persistent homology of a scar-proxy field is NO-GO against composition controls; [Phase 2 report](gtex-liver-topo-gnn/report_phase2.html): learned filtrations (TOGL, GFL) are exploratory, mostly within noise of their matched controls |
 | 2026-11-18 | [gtex-graphcode-gnn](gtex-graphcode-gnn/README.md) | planned | design and related-work survey only |
 
 "Verdict" studies fixed their decision rule before seeing any result;
