@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TDA for liver fibrosis – meeting with André</title>
+  <meta name="author" content="Simon Schindler">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="reveal.js/dist/reset.css">
+  <link rel="stylesheet" href="reveal.js/dist/reveal.css">
+  <link rel="stylesheet" href="reveal.js/dist/theme/white_lbi.css" id="theme">
+  <style>
+    /* Type scale and boxes follow tissuegeometry/public/20260715_rendeiro_lab_meeting.html */
+    .reveal section       { font-size: 0.78em; }
+    .reveal h2            { font-size: 1.25em; margin-bottom: 0.3em; }
+    .reveal p             { margin: 0.15em 0; }
+    .reveal ul, .reveal ol { margin-left: 1.0em; }
+    .reveal ul li, .reveal ol li { margin-bottom: 0.12em; }
+    .reveal figure        { margin: 0.2em 0; text-align: center; }
+    .reveal figure img, .reveal figure video { margin: 0; max-width: 100%; object-fit: contain; }
+    .reveal figcaption    { font-size: 0.72em; color: #555; margin-top: 0.15em; font-style: italic; }
+    .result-box { background: #f0f5ff; border-left: 4px solid #2a5caa; padding: 0.25em 0.55em; margin: 0.25em auto; text-align: left; }
+    .takeaway   { color: #222; margin-top: 0.4em !important; }
+    .source     { font-size: 0.6em; color: #777; }
+    .fig-lg img, .fig-lg video { max-height: 740px; }
+    .fig-row    { display: grid; grid-template-columns: 3fr 2fr; gap: 0.8em; align-items: center; }
+    .fig-row img { max-height: 600px; }
+    .agenda li  { margin-bottom: 0.2em; }
+    /* Viewer slides: the live viewer fills the slide; the chip carries title and link */
+    .reveal .slides > section.viewer { top: 0 !important; }  /* center:true would put the chip mid-height */
+    .viewer-chip { position: absolute; top: 0; right: 0; max-width: 62%; pointer-events: auto;
+                   background: rgba(255, 255, 255, 0.92); border-left: 4px solid #2a5caa;
+                   padding: 0.3em 0.7em; text-align: left; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15); }
+    .viewer-chip h2 { font-size: 1.0em; margin: 0 0 0.15em 0; }
+    .viewer-chip p  { font-size: 0.62em; color: #444; }
+    .reveal-viewport.viewer .lbi-logo { display: none; }  /* data-state lands on body.reveal-viewport */
+    /* Lightbox: white background, dark close icon */
+    .r-overlay { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .r-overlay-content { background-color: #fff !important; }
+    .r-overlay-close .icon { filter: invert(1); }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <a class="lbi-logo" href="https://netmed.lbg.ac.at" style="position:absolute; bottom:20px; left:20px; z-index:100;"><img
+       src="reveal.js/dist/theme/images/lbi_w_text.svg" alt="LBI logo" style="height:80px; margin:0;"></a>
+    <div class="slides">
+
+      <!-- 0: title and the seven-point arc -->
+      <section>
+        <h2>TDA for liver fibrosis</h2>
+        <p><small>Simon Schindler · GTEx v8 liver · meeting with André, 6 December 2026</small></p>
+        <ol class="agenda" style="margin-top:0.8em;">
+          <li>Why TDA for liver fibrosis?</li>
+          <li>It worked: fPCA of Betti curves</li>
+          <li>…but the signal was very localized</li>
+          <li>…and matched by an easy-to-compute confounder: the density profile</li>
+          <li>The density bifiltration was on par with the density profile</li>
+          <li>Still, we probably analyze density implicitly</li>
+          <li>GFL and TOGL learn the field through backprop</li>
+        </ol>
+        <aside class="notes">Opens from disk or over http; viewers need the 8766/8767 tunnels.</aside>
+      </section>
+
+      <!-- 1a: METAVIR -->
+      <section>
+        <h2>Why TDA? Fibrosis staging is topological</h2>
+        <figure class="fig-lg">
+          <img src="20261206_meeting_andre/metavir.webp" alt="METAVIR fibrosis stages F1 to F4" data-preview-image>
+          <figcaption>METAVIR staging. Source: researchgate.net/publication/23655076, fig. 4</figcaption>
+        </figure>
+        <p class="takeaway">F1 portal fibrosis → F2 few septa → F3 many septa → F4 septa close into rings around nodules</p>
+      </section>
+
+      <!-- 1b: alpha-filtration video -->
+      <section>
+        <h2>Early signs that TDA might find the right signal</h2>
+        <figure class="fig-lg">
+          <video data-autoplay muted loop playsinline controls
+                 data-src="20261206_meeting_andre/alpha-filtration_GTEX-1192X-1026.mp4"></video>
+          <figcaption>Alpha filtration of the cell point cloud, GTEX-1192X-1026 (cirrhosis)</figcaption>
+        </figure>
+      </section>
+
+      <!-- 2: fPCA of Betti curves -->
+      <section>
+        <h2>It worked: fPCA of Betti curves</h2>
+        <div class="fig-row">
+          <figure>
+            <img src="20261206_meeting_andre/fpca_scores.png" alt="fPCA scores of H0 and H1 Betti curves, cirrhosis against healthy" data-preview-image>
+            <figcaption>fPCA scores, H0 (top) and H1 (bottom), cosine-normalised</figcaption>
+          </figure>
+          <figure>
+            <img src="20261206_meeting_andre/confusion_matrix.png" alt="Confusion matrices for the H0 and H1 classifiers" data-preview-image>
+            <figcaption>Cross-validated confusion matrices, 4 fPCA scores</figcaption>
+          </figure>
+        </div>
+        <p class="takeaway">Held-out accuracy 0.886 for both H0 and H1 · 123 slides: 66 healthy, 57 cirrhosis</p>
+      </section>
+
+      <!-- 3: localized in scale -->
+      <section>
+        <h2>…but the signal was very localized</h2>
+        <figure class="fig-lg">
+          <img src="20261206_meeting_andre/log_odds_by_scale.png" alt="Class gap in mean log-odds per unit of ln r, H0 and H1" data-preview-image>
+          <figcaption>Gap between the class means in log-odds, per unit of ln r, by radius (tutorial 04)</figcaption>
+        </figure>
+        <p class="takeaway">H0 separates the classes below ~15 µm, H1 between ~5 and 50 µm; radii above 50 µm add at most 0.05</p>
+      </section>
+
+      <!-- 4: density profile, live viewer -->
+      <section class="viewer" data-state="viewer" data-background-interactive
+               data-background-iframe="http://127.0.0.1:8767/?slide=GTEX-1C6VS-1726">
+        <div class="viewer-chip">
+          <h2>…and matched by an easy-to-compute confounder</h2>
+          <p>The density profile of the cell point cloud · GTEX-1C6VS-1726 ·
+             <a href="http://127.0.0.1:8767/?slide=GTEX-1C6VS-1726" target="_blank">open in tab ↗</a></p>
+        </div>
+        <aside class="notes">Needs the SSH tunnel on port 8767.</aside>
+      </section>
+
+      <!-- 5: density slices report -->
+      <section>
+        <h2>The density bifiltration was on par with the density profile</h2>
+        <figure class="fig-lg">
+          <img src="20261206_meeting_andre/density_vs_density_arm.png" alt="Combined ten-slice models against the density arm: accuracy difference and log-loss reduction per fPCA family, with bootstrap intervals" data-preview-image>
+          <figcaption>Combined ten-slice models against the density arm, mean over 20 seeds, 95% paired bootstrap over slides ·
+            <a href="20261206_meeting_andre/density_slices_report.html" target="_blank">density-slices report ↗</a> (section 7)</figcaption>
+        </figure>
+        <p class="takeaway">With every slice's density summary in the model (0.910 ± 0.011), adding the PH scores changes accuracy by at most +0.006, with no interval above zero</p>
+      </section>
+
+      <!-- 6a: stromal-immune fraction field, live viewer -->
+      <section class="viewer" data-state="viewer" data-background-interactive
+               data-background-iframe="http://127.0.0.1:8767/?slide=GTEX-1PWST-1326&amp;layer=stromal_immune_frac&amp;scale=cohort&amp;from=2&amp;to=98&amp;cells=0">
+        <div class="viewer-chip">
+          <h2>Still, we probably analyze density implicitly</h2>
+          <p>Sublevel-set filtration of the stromal-immune fraction field · GTEX-1PWST-1326 ·
+             <a href="http://127.0.0.1:8767/?slide=GTEX-1PWST-1326&amp;layer=stromal_immune_frac&amp;scale=cohort&amp;from=2&amp;to=98&amp;cells=0" target="_blank">open in tab ↗</a></p>
+        </div>
+        <aside class="notes">Needs the SSH tunnel on port 8767.</aside>
+      </section>
+
+      <!-- 6b: phase-1 report -->
+      <section>
+        <h2>Persistent holes and curves: matched by the composition vector</h2>
+        <div class="result-box" style="width:80%;">
+          <p><strong>AUROC, nodular cirrhosis against matched controls (38 v 76)</strong></p>
+          <ul>
+            <li>Count of H1 classes with persistence ≥ 0.1, per mm²: 0.94</li>
+            <li>Betti-curve fPCA of the alpha filtration (cross-validated): 0.94–0.95</li>
+            <li>Total H1 persistence of the superlevel sets, per mm²: 0.81 (95% CI 0.70–0.91)</li>
+            <li>Cell-type composition vector (cross-validated): 0.98</li>
+            <li>Total H1 persistence added to stromal + immune share, density and Moran's I: 0.948 → 0.946 (LR p = 0.99)</li>
+          </ul>
+        </div>
+        <p class="takeaway">With a fixed filtration, ring persistence measures how much stroma, infiltrate or scar signal a slide has, not an arrangement beyond the field's autocorrelation</p>
+        <p class="source"><a href="20261206_meeting_andre/phase1_report.html" target="_blank">Phase-1 report ↗</a> (sections 0 and 4)</p>
+      </section>
+
+      <!-- 7: GFL and TOGL -->
+      <section>
+        <h2>GFL and TOGL learn this field through backprop</h2>
+        <p>The filtered field is learned end to end, from</p>
+        <ul>
+          <li>cell composition vectors</li>
+          <li>foundation-model embeddings</li>
+          <li>potentially other data modalities</li>
+        </ul>
+        <p class="source" style="margin-top:1.2em;">GFL: Graph Filtration Learning (Hofer et al., ICML 2020) · TOGL: Topological Graph Neural Networks (Horn et al., ICLR 2022)</p>
+      </section>
+
+      <!-- 7a: GFL learned field, live viewer -->
+      <section class="viewer" data-state="viewer" data-background-interactive
+               data-background-iframe="http://127.0.0.1:8766/?slide=GTEX-1H2FU-2126&amp;layer=fm_gflh1_filt_0&amp;scale=cohort&amp;from=2&amp;to=98&amp;cells=0">
+        <div class="viewer-chip">
+          <h2>GFL: learned field</h2>
+          <p>Foundation-model embeddings · layer fm_gflh1_filt_0 · GTEX-1H2FU-2126 ·
+             <a href="http://127.0.0.1:8766/?slide=GTEX-1H2FU-2126&amp;layer=fm_gflh1_filt_0&amp;scale=cohort&amp;from=2&amp;to=98&amp;cells=0" target="_blank">open in tab ↗</a></p>
+        </div>
+        <aside class="notes">Needs the SSH tunnel on port 8766.</aside>
+      </section>
+
+      <!-- 7b: TOGL learned field, live viewer -->
+      <section class="viewer" data-state="viewer" data-background-interactive
+               data-background-iframe="http://127.0.0.1:8766/?slide=GTEX-13FHO-1126&amp;layer=comp_filt_0&amp;scale=slide&amp;from=2&amp;to=98&amp;cells=0">
+        <div class="viewer-chip">
+          <h2>TOGL: learned field</h2>
+          <p>Cell composition vectors · layer comp_filt_0 · GTEX-13FHO-1126 ·
+             <a href="http://127.0.0.1:8766/?slide=GTEX-13FHO-1126&amp;layer=comp_filt_0&amp;scale=slide&amp;from=2&amp;to=98&amp;cells=0" target="_blank">open in tab ↗</a></p>
+        </div>
+        <aside class="notes">Needs the SSH tunnel on port 8766.</aside>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="reveal.js/dist/reveal.js"></script>
+  <script src="reveal.js/plugin/notes/notes.js"></script>
+  <script src="reveal.js/plugin/zoom/zoom.js"></script>
+  <script>
+    Reveal.initialize({
+      controls: true,
+      progress: true,
+      center: true,
+      hash: true,
+      transition: 'slide',
+      slideNumber: 'c/t',
+      width: 1920,
+      height: 1080,
+      margin: 0.04,
+      minScale: 0.2,
+      maxScale: 2.0,
+      plugins: [ RevealNotes, RevealZoom ]
+    });
+  </script>
+</body>
+</html>
