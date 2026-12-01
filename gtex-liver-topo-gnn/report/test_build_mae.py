@@ -81,3 +81,39 @@ def test_not_code_excludes_mae_report():
     pats = [p.split(")", 1)[1] for p in parts.NOT_CODE]
     assert any(fnmatch.fnmatch("gtex-liver-topo-gnn/report_mae.html", p) for p in pats)
     assert any(fnmatch.fnmatch("gtex-liver-topo-gnn/report_mae.html.tmp", p) for p in pats)
+
+
+def test_stage_colours_one_per_model_across_panels():
+    df = _frame()
+    df.loc[len(df)] = dict(kind="stage", graph="fm", run="sym", model="ridge_fm_mean", stage=0.0, value=0.5,
+                           n_slides=418)
+    colours = build_mae.stage_colours(df)
+    st = df[(df.kind == "stage") & (df.run == "sym")]
+    assert set(colours) == set(st.model)
+    assert len(set(colours.values())) == len(colours)  # no two models share a colour
+
+
+def test_paired_labels_are_short():
+    html = build_mae.fig_paired(_frame())
+    labels = [build_mae.short_label(m) for m in ("togl", "togl_regstrong", "togl_regv2", "gfl", "gfl_h01", "gfl_h1")]
+    assert all(len(lb) <= 20 for lb in labels)
+    assert "GIN + TOGL − capacity control" not in html
+    assert "matched control" in html
+
+
+def test_figures_scale_to_column():
+    html = build_mae.render(_frame(), STAMP)
+    assert html.count('style="width:100%;height:auto"') >= 2
+
+
+def test_draws_and_missing_stage_come_from_inputs():
+    df = _frame()
+    df = df[~((df.kind == "stage") & (df.stage == 2.0))]
+    html = build_mae.render(df, STAMP, n_boot=123)
+    assert "123 draws" in html
+    assert "no slides of stage 2 or stage 3" in html or "stages 2 and 3 have no slides" in html
+
+
+def test_weights_sentence_is_not_a_causal_claim():
+    html = build_mae.render(_frame(), STAMP)
+    assert "not tested" in html

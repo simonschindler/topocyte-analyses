@@ -25,6 +25,7 @@ import pandas as pd  # noqa: E402
 from report import parts  # noqa: E402
 from report.build_report import FONTS, STYLE  # noqa: E402
 from report.phase2_sections import MODEL, VARIANT  # noqa: E402
+from togl_config import N_BOOT  # noqa: E402
 
 TITLE = "Phase 2 models: stage prediction error (MAE)"
 GRAPHS = ("comp", "fm")
@@ -42,12 +43,23 @@ def _label(model: str) -> str:
     return MODEL.get(model, model)
 
 
+# Figure 3's row labels: the topological model only (its matched control is named in the title and the table)
+SHORT = {"togl": "TOGL", "togl_regstrong": "TOGL reg v1 strong", "togl_regv2": "TOGL reg v2", "gfl": "GFL H0",
+         "gfl_h01": "GFL H0+H1", "gfl_h1": "GFL H1"}
+
+
+def short_label(model: str) -> str:
+    return SHORT.get(model, model)
+
+
 def _svg(fig) -> str:
     buf = io.StringIO()
     fig.savefig(buf, format="svg", bbox_inches="tight")
     plt.close(fig)
     text = buf.getvalue()
-    return text[text.index("<svg"):]
+    text = text[text.index("<svg"):]
+    # scale to the reading column (the viewBox keeps the aspect ratio)
+    return text.replace("<svg ", '<svg style="width:100%;height:auto" ', 1)
 
 
 def _fig_box(id_: str, svg: str, caption: str) -> str:
@@ -92,26 +104,37 @@ def fig_overall(df: pd.DataFrame) -> str:
     return _svg(fig)
 
 
+def stage_colours(df: pd.DataFrame) -> dict[str, tuple]:
+    """One colour per model, the same in both panels of Figure 2 (tab20, dark shades first so neighbours differ)."""
+    models = sorted(set(df[(df.kind == "stage") & (df.run == "sym")].model))
+    cmap = plt.get_cmap("tab20")
+    order = list(range(0, 20, 2)) + list(range(1, 20, 2))
+    return {m: cmap(order[i % 20]) for i, m in enumerate(models)}
+
+
 def fig_stage(df: pd.DataFrame) -> str:
     st = df[(df.kind == "stage") & (df.run == "sym")]
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
-    cmap = plt.get_cmap("tab20")
+    colours = stage_colours(df)
     for ax, graph in zip(axes, GRAPHS):
         g = st[st.graph == graph]
         stages = sorted(g.stage.dropna().unique())
         x = {s: i for i, s in enumerate(stages)}
         n = g.groupby("stage").n_slides.first()
-        for i, (model, mg) in enumerate(sorted(g.groupby("model"), key=lambda t: t[0])):
+        for model, mg in sorted(g.groupby("model"), key=lambda t: t[0]):
             mg = mg.sort_values("stage")
             ridge = model.startswith("ridge")
             ax.plot([x[s] for s in mg.stage], mg.value, marker="o", ms=3, lw=1.2 if not ridge else 1.6,
-                    ls="--" if ridge else "-", color=RIDGE_C if ridge else cmap(i % 20), label=_label(model))
+                    ls="--" if ridge else "-", color=colours[model], label=_label(model))
         ax.set_xticks(range(len(stages)), [f"stage {s:g}\n(n={int(n[s])})" for s in stages])
         ax.set_title(VARIANT.get(graph, graph))
         ax.set_ylabel("MAE among the slides of that stage")
         ax.grid(axis="y", color="#e5e5e5")
-    axes[1].legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=7, frameon=False)
+    # one legend for both panels, below them (every model's colour is the same in both)
+    handles = {lb: h for ax in axes for h, lb in zip(*ax.get_legend_handles_labels())}
     fig.tight_layout()
+    fig.legend(handles.values(), handles.keys(), loc="upper center", bbox_to_anchor=(0.5, 0), ncol=3, fontsize=7,
+               frameon=False)
     return _svg(fig)
 
 
@@ -119,10 +142,9 @@ def fig_paired(df: pd.DataFrame) -> str:
     out = []
     for graph in GRAPHS:
         p = df[(df.kind == "paired") & (df.graph == graph) & (df.run == "sym")]
-        rows = [{"label": f"{_label(r.model)} − {_label(r.other)}", "delta": r.value, "lo": r.lo, "hi": r.hi}
-                for r in p.itertuples()]
+        rows = [{"label": short_label(r.model), "delta": r.value, "lo": r.lo, "hi": r.hi} for r in p.itertuples()]
         if rows:
-            out.append(parts.forest_svg(rows, f"ΔMAE, {VARIANT.get(graph, graph)} (symmetrised)"))
+            out.append(parts.forest_svg(rows, f"ΔMAE against its matched control, {VARIANT.get(graph, graph)}"))
     return "".join(out)
 
 
@@ -157,7 +179,15 @@ def _tables(df: pd.DataFrame) -> str:
     return "".join(out)
 
 
-def render(df: pd.DataFrame, stamp: dict) -> str:
+def _missing_stages(df: pd.DataFrame) -> str:
+    present = {int(s) for s in df[df.kind == "stage"].stage.dropna()}
+    missing = [s for s in range(0, max(present) + 1) if s not in present] if present else []
+    if not missing:
+        return ""
+    return " There are no slides of " + " or ".join(f"stage {s}" for s in missing) + " in this cohort."
+
+
+def render(df: pd.DataFrame, stamp: dict, n_boot: int = N_BOOT) -> str:
     css = STYLE.read_text()
     refs = "; ".join(f"{VARIANT.get(g, g)}: {_f(r)}" for g in GRAPHS if (r := _ref(df, g)) is not None)
     noctl = sorted(set(df[(df.kind == "overall") & df.model.isin(NO_CONTROL)].model))
@@ -166,19 +196,20 @@ def render(df: pd.DataFrame, stamp: dict) -> str:
     header = (f'<header><p class="eyebrow">gtex-liver-topo-gnn · Phase 2 summary</p><h1>{parts.esc(TITLE)}</h1>'
               f"{parts.stamp_html(stamp)}"
               "<p>MAE is the mean over slides of |predicted stage − true stage|, on the raw prediction (not clipped to "
-              "0–4), averaged over the 3 cross-validation repeats; the 95% CIs resample slides (2000 draws). "
+              f"0–4), averaged over the 3 cross-validation repeats; the 95% CIs resample slides ({n_boot} draws). "
               f"Always predicting stage 0 gives MAE {parts.esc(refs)}: most slides are stage 0.</p>"
               "<p>All models (graph models and ridge baselines) were trained with stage-balanced weights, which "
-              "favour the rare fibrotic stages; on this mostly stage-0 cohort that raises the MAE, so a model can "
-              "rank slides well and still sit above the always-stage-0 line.</p>"
+              "favour the rare fibrotic stages. On this mostly stage-0 cohort that is expected to raise the MAE "
+              "(not tested: no model was trained without the weights); the stage-0 column of the table shows how "
+              "much of each model's error falls on stage-0 slides.</p>"
               "<p class=\"note\">Phase 1 fitted no stage predictor (single-statistic tests and two nodular-vs-control "
               "models), so it has no MAE and is not on this page.</p></header>")
     s1 = _fig_box("fig-overall", fig_overall(df),
                   "Figure 1. MAE per model, dot = mean over repeats, bar = 95% CI. Coloured: symmetrised edges "
                   f"(current); grey: {SUPERSEDED}. Ridge baselines in green-grey. Dashed: always predict stage 0.")
     s2 = _fig_box("fig-stage", fig_stage(df),
-                  "Figure 2. MAE among the slides of each true stage (symmetrised runs and ridge baselines). Stage 3 "
-                  "has no slides in this cohort.")
+                  "Figure 2. MAE among the slides of each true stage (symmetrised runs and ridge baselines)."
+                  + _missing_stages(df))
     s3 = (f'<figure id="fig-paired">{fig_paired(df)}<figcaption>Figure 3. Paired ΔMAE of each topological model '
           "against its matched control, symmetrised runs (negative = the topological model errs less); the one-way "
           "pairs are in the table.</figcaption></figure>" + noctl_html)
