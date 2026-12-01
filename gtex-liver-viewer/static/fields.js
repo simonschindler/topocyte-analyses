@@ -45,7 +45,10 @@ export function setupFields({ viewer, url, cellsCanvas, onChange = () => {} }) {
 
   // The field shown (or asked for) and its scaling, as the page's address holds them.
   function getState() {
-    return { layer: wanted ?? (select.value || null), scale: $("field-mode").value, from: percentiles[0], to: percentiles[1] };
+    return {
+      layer: wanted ?? (select.value || null), scale: $("field-mode").value, from: percentiles[0], to: percentiles[1],
+      cells: $("field-cells").checked ? null : 0, // in the address only when the cells are hidden
+    };
   }
   const changed = () => onChange(getState());
 
@@ -207,15 +210,24 @@ export function setupFields({ viewer, url, cellsCanvas, onChange = () => {} }) {
     });
   }
   $("field-alpha").addEventListener("input", () => item?.setOpacity(Number($("field-alpha").value)));
-  $("field-cells").addEventListener("change", () => {
+  // Show or hide the cells as the checkbox says; again once a slide opens, since the cells' canvas is made then.
+  function applyCells() {
     const canvas = cellsCanvas();
     if (canvas) canvas.style.visibility = $("field-cells").checked ? "visible" : "hidden";
+  }
+  $("field-cells").addEventListener("change", () => {
+    applyCells();
+    changed();
   });
 
   // Set the field and its scaling (any of them; one left out stays): {layer: name or null, scale: "cohort" | "slide",
   // from, to: percentiles}. A field the open slide does not list (or not yet) is shown once a slide that has it opens.
-  function setState({ layer: name, scale, from, to } = {}) {
+  function setState({ layer: name, scale, from, to, cells } = {}) {
     if (scale === "cohort" || scale === "slide") $("field-mode").value = scale;
+    if (cells !== undefined && cells !== null) {
+      $("field-cells").checked = String(cells) !== "0";
+      applyCells();
+    }
     if (from !== undefined && to !== undefined) {
       const pair = percentilePair(from, to);
       if (pair) percentiles = pair;
@@ -239,6 +251,7 @@ export function setupFields({ viewer, url, cellsCanvas, onChange = () => {} }) {
     // Called once a slide is open (its world holds only the H&E): list its fields and show the one chosen before.
     async load(id, info) {
       slide = id;
+      applyCells();
       shown++; // a field still loading belongs to the slide before
       if (itemUrl) URL.revokeObjectURL(itemUrl);
       item = null; // opening the slide cleared the world

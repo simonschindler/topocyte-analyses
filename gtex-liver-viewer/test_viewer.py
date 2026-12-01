@@ -599,3 +599,17 @@ def test_slide_list_groups_call_the_export_models_prediction_by_that_name():
     assert serve.label_export_prediction("stage 3 · fold 2 · export model 2.7") == "stage 3 · fold 2 · export model 2.7"
     assert serve.label_export_prediction("nodular") == "nodular"
     assert serve.label_export_prediction("") == ""
+
+
+def test_address_keeps_hidden_cells():
+    # "Show the cells" off is part of the view a copied address restores: fields.js reports it as cells=0 (absent
+    # while shown), app.js writes it into the address and hands ?cells= back to fields.setState at load.
+    from pathlib import Path
+
+    static = Path(serve.__file__).parent / "static"
+    fields_js = (static / "fields.js").read_text()
+    app = (static / "app.js").read_text()
+    assert 'cells: $("field-cells").checked ? null : 0' in fields_js
+    assert 'function setState({ layer: name, scale, from, to, cells } = {})' in fields_js
+    assert 'put("cells", field.cells);' in app
+    assert 'if (PARAMS.has("cells")) fieldState.cells = PARAMS.get("cells");' in app

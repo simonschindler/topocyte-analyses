@@ -366,7 +366,7 @@ These belong to the topology GNN study
   predicted stage or error, either way, or by absolute error. A slide without a score passes only when no score
   filter is set and is listed last when sorted.
 - **Address.** The page writes its view into the address and reads it back at load: `?slide=<id>&layer=<field>&scale=cohort|slide&from=2&to=98`
-  (`layer`, `scale`, `from`, `to` only while a field layer shows), and the score controls `model`, `stage`, `fold`,
+  (`layer`, `scale`, `from`, `to` only while a field layer shows), `cells=0` while "Show the cells" is off, and the score controls `model`, `stage`, `fold`,
   `pmin`, `pmax` (predicted range), `emin`, `emax` (error range), `da`, `db`, `dmin` (disagreement of models A and B)
   and `sort` (`pred-asc`, `pred-desc`, `err-asc`, `err-desc`, `abs-desc`). Other parameters, `?tissue=` and the review
   token, are kept. A link to a view is therefore the address in the browser.
@@ -520,7 +520,7 @@ files above):
   stage and error (pred − stage), sortable, filters on stage, fold, predicted
   stage, error and the disagreement |A − B| of two models, and the open slide's
   table of every model. The page keeps its view in the address
-  (`?slide=&layer=&scale=&from=&to=` and the score controls, beside `tissue=`),
+  (`?slide=&layer=&scale=&from=&to=&cells=` and the score controls, beside `tissue=`),
   so a copied address opens the same view.
 - `local_colocalization.py`: `LocalColocalizationExtractor` (fit, transform,
   summarize_cloud), numpy and scipy only, with `test_local_colocalization.py`

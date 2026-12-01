@@ -685,6 +685,7 @@ function writeUrl() {
   const field = fields?.getState() ?? {};
   put("layer", field.layer);
   for (const key of ["scale", "from", "to"]) put(key, field.layer ? field[key] : null);
+  put("cells", field.cells);
   for (const [key, value] of Object.entries(scores?.getState() ?? {})) put(key, value);
   const query = params.toString();
   history.replaceState(history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
@@ -1432,6 +1433,7 @@ async function init() {
   fields = setupFields({ viewer, url: withTissue, cellsCanvas: () => overlay?.canvas, onChange: writeUrl });
   const fieldState = { layer: PARAMS.get("layer") ?? undefined, scale: PARAMS.get("scale") ?? undefined };
   if (PARAMS.has("from") && PARAMS.has("to")) Object.assign(fieldState, { from: PARAMS.get("from"), to: PARAMS.get("to") });
+  if (PARAMS.has("cells")) fieldState.cells = PARAMS.get("cells");
   fields.setState(fieldState); // the field is shown once the slide that lists it is open
   viewer.addHandler("resize", updateScaleBar);
   state.meta = await fetchOk(TISSUE ? `/api/meta?tissue=${encodeURIComponent(TISSUE)}` : "/api/meta")
