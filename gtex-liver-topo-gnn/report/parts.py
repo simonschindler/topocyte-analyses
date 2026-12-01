@@ -29,7 +29,9 @@ PHASE2_BASE = "http://127.0.0.1:8766/"
 # Folders whose state the stamp vouches for, and outputs inside them that are not code (the reports themselves).
 STAMPED = ("gtex-liver-topo-gnn", "gtex-liver-viewer")
 NOT_CODE = (":(exclude,glob)gtex-liver-topo-gnn/report_phase*.html",
-            ":(exclude,glob)gtex-liver-topo-gnn/report_phase*.html.tmp")
+            ":(exclude,glob)gtex-liver-topo-gnn/report_phase*.html.tmp",
+            ":(exclude,glob)gtex-liver-topo-gnn/report_mae.html",
+            ":(exclude,glob)gtex-liver-topo-gnn/report_mae.html.tmp")
 
 
 def esc(x) -> str:

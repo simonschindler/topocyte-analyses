@@ -9,10 +9,12 @@ rewritten).
 
 ## Reports
 
-Both are self-contained HTML files, committed here, whose header names the commit they were built from:
+All three are self-contained HTML files, committed here, whose header names the commit they were built from:
 
 - [report_phase1.html](report_phase1.html): Phase 0, 1 and 1b (verdict NO-GO for Phase 1).
 - [report_phase2.html](report_phase2.html): Phase 2, learned filtrations (exploratory).
+- [report_mae.html](report_mae.html): stage MAE of every Phase 2 model and the ridge baselines (Phase 1 fitted no
+  stage predictor). Rebuild: `sbatch report/mae_compute.sbatch`, then `sbatch report/build_mae.sbatch`.
 
 Map links in them open the viewers below on the laptop, so start a viewer and its tunnel first.
 
