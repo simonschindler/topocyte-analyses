@@ -1,5 +1,7 @@
 # Self-supervised filtration learning on liver (shallow pass) Implementation Plan
 
+> **Closed 2026-12-02:** stopped after Task 4 at the Task 3 gate (no null passed, null 3 included). Tasks 5-10 not run. See `gtex-liver-ssl-filtrations/RESULT.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Learn GFL filtrations on liver tile graphs without labels, by training them to tell real slides from

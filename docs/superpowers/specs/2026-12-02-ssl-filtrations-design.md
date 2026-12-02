@@ -1,6 +1,6 @@
 # Self-supervised filtration learning on liver: a shallow pass
 
-Date: 2026-12-02. Status: approved by Simon ("go", 2026-12-02).
+Date: 2026-12-02. Status: approved by Simon ("go", 2026-12-02); closed by Simon 2026-12-02 at the null-validity gate (no null passed; result in `gtex-liver-ssl-filtrations/RESULT.md`).
 
 ## Intent
 
