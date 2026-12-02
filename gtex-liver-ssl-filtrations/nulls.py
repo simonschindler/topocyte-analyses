@@ -18,6 +18,7 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
 import ssl_config as c
+import surrogate
 
 
 def _grids(pos: np.ndarray, piece: np.ndarray):
@@ -101,9 +102,13 @@ def disk_swap(pos, piece, r: int, rng, edges, offset=None):
 
 
 NULLS = {"block": block_permute, "disk": disk_swap}
-SCALES = {"block": c.BLOCK_SIZES, "disk": c.DISK_RADII}
+# value-replacing nulls (surrogate.py): fn(x, pos, piece, scale, rng) -> new features, no seams; scale = iterations
+SURROGATES = {"iaaft": surrogate.iaaft}
+SCALES = {"block": c.BLOCK_SIZES, "disk": c.DISK_RADII, "iaaft": c.IAAFT_ITERS}
 
 
 def scale_tiles(name: str, scale: int) -> int:
-    """Patch size in tiles across: block side b, disk diameter 2r + 1."""
+    """Patch size in tiles across: block side b, disk diameter 2r + 1; 0 for a surrogate (no patches)."""
+    if name in SURROGATES:
+        return 0
     return scale if name == "block" else 2 * scale + 1

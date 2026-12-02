@@ -24,6 +24,8 @@ DECORR = 0.1        # weight of the decorrelation penalty on per-tile filtration
 # nulls (scales in tiles; block side b, disk radius r)
 BLOCK_SIZES = (3, 6, 12)
 DISK_RADII = (1, 3, 6)
+IAAFT_ITERS = (1, 10, 50)  # surrogate null (null 3, added 2026-12-02 after nulls 1 and 2 failed the gate)
+IAAFT_PAD = 8       # tiles of zero padding around each piece's bounding box
 MIN_PERMUTED = 0.5  # a slide is skipped for a null scale when fewer tiles than this share are moved
 # gates
 GATE_AUROC = 0.60   # a null passes when a non-topological baseline separates it from real at most this well

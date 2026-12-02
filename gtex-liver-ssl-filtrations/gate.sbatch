@@ -9,4 +9,4 @@
 # Null-validity gate: every graph x null x scale; then the selection (gate.py).
 cd /nobackup/lab_rendeiro/users/sschindler/agent/work/gtex-liver-topo-gnn/topocyte-analyses/gtex-liver-ssl-filtrations
 export OMP_NUM_THREADS=8 NUMBA_NUM_THREADS=8
-../gtex-liver-topo-gnn/.venv/bin/python gate.py run
+../gtex-liver-topo-gnn/.venv/bin/python gate.py run "$@"

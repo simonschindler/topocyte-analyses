@@ -4,8 +4,9 @@ For each graph x null x scale: per slide, one real row and one null row of non-t
 regression (5-fold, grouped by slide) separates them. A null passes when its out-of-fold AUROC <= GATE_AUROC. The real
 row's seam contrast is measured on the seam edges of a second, unapplied draw of the same null, so real and null are
 measured on comparable edge sets. Slides whose permuted share is below MIN_PERMUTED are skipped for that scale.
+A surrogate null (nulls.SURROGATES: new features, no seams) has seam contrast 0 in both rows and share 1.
 
-  gate.py run       -> out/gate/gate.csv, out/gate/rows/*.csv
+  gate.py run [null ...]  -> out/gate/gate.csv (rows of the nulls run replace earlier ones), out/gate/rows/*.csv
   gate.py select    -> out/gate/selected.json  (per graph: the smallest passing patch size, ties by lower AUROC)
 """
 from __future__ import annotations
@@ -42,6 +43,14 @@ def smooth_stats(x: np.ndarray, edges: np.ndarray, seam: np.ndarray) -> np.ndarr
     return np.concatenate([[d.mean()], moran, [contrast], x.mean(0), x.var(0)])
 
 
+def _surrogate_rows(g, fn, scale, rng) -> list[dict]:
+    x, e = g.x.numpy(), g.edge_index.numpy()
+    xs = fn(x, g.pos.numpy(), g.piece.numpy(), scale, rng)
+    none = np.zeros(e.shape[1], bool)
+    return [{"slide": g.slide, "label": label, "share": 1.0, **{f"s_{i}": v for i, v in enumerate(smooth_stats(xx, e, none))}}
+            for label, xx in ((1, x), (0, xs))]
+
+
 def _rows(g, fn, scale, rng) -> list[dict] | None:
     x, e = g.x.numpy(), g.edge_index.numpy()
     pos, piece = g.pos.numpy(), g.piece.numpy()
@@ -56,13 +65,20 @@ def _rows(g, fn, scale, rng) -> list[dict] | None:
     return out
 
 
-def gate_rows(graph: str, null, scale: int, seed: int, data=None) -> pd.DataFrame:
-    """Rows for one null (name in nulls.NULLS, or a callable with the null signature) and scale."""
-    fn = nulls.NULLS[null] if isinstance(null, str) else null
+def _slide_rows(args):
+    g, null, fn, scale, seed, i = args
+    rng = np.random.default_rng([seed, i])
+    return _surrogate_rows(g, fn, scale, rng) if null in nulls.SURROGATES else _rows(g, fn, scale, rng)
+
+
+def gate_rows(graph: str, null, scale: int, seed: int, data=None, pool=None) -> pd.DataFrame:
+    """Rows for one null (name in nulls.NULLS or nulls.SURROGATES, or a callable with the null signature) and scale."""
+    surr = isinstance(null, str) and null in nulls.SURROGATES
+    fn = (nulls.SURROGATES[null] if surr else nulls.NULLS[null]) if isinstance(null, str) else null
     data = [graphs.load_graph(s, graph) for s in graphs.train_slides()] if data is None else data
+    jobs = [(g, null if surr else None, fn, scale, seed, i) for i, g in enumerate(data)]
     rows, skipped = [], 0
-    for i, g in enumerate(data):
-        r = _rows(g, fn, scale, np.random.default_rng([seed, i]))
+    for r in (pool.imap(_slide_rows, jobs, chunksize=4) if pool is not None else map(_slide_rows, jobs)):
         if r is None:
             skipped += 1
         else:
@@ -89,8 +105,9 @@ def select(gate: pd.DataFrame) -> dict:
         if ok.empty:
             out[graph] = None
             continue
+        ok["surrogate"] = ok["null"].isin(list(nulls.SURROGATES))   # exact-composition nulls first (spec)
         ok["tiles"] = [nulls.scale_tiles(n, int(s)) for n, s in zip(ok["null"], ok["scale"])]
-        best = ok.sort_values(["tiles", "auroc"]).iloc[0]
+        best = ok.sort_values(["surrogate", "tiles", "auroc"]).iloc[0]
         out[graph] = {"graph": graph, "null": best["null"], "scale": int(best["scale"]), "auroc": float(best["auroc"])}
     return out
 
@@ -100,27 +117,34 @@ def _one(args):
     return graphs.load_graph(slide, graph)
 
 
-def run() -> None:
+def run(names=None) -> None:
+    names = list(names or [*nulls.NULLS, *nulls.SURROGATES])
     (GATE / "rows").mkdir(parents=True, exist_ok=True)
     summary = []
     for graph in ("fm", "comp"):
         with Pool(8) as pool:
             data = pool.map(_one, [(graph, s) for s in graphs.train_slides()])
-        for null in nulls.NULLS:
+        for null in names:
             for scale in nulls.SCALES[null]:
-                df = gate_rows(graph, null, scale, c.FIT_SEED, data=data)
+                with Pool(8) as pool:
+                    df = gate_rows(graph, null, scale, c.FIT_SEED, data=data, pool=pool)
                 df.to_csv(GATE / "rows" / f"{graph}_{null}_{scale}.csv", index=False)
                 auc = gate_auroc(df) if len(df) else float("nan")
                 summary.append(dict(graph=graph, null=null, scale=scale, scale_tiles=nulls.scale_tiles(null, scale),
                                     auroc=auc, median_share=float(df["share"].median()) if len(df) else float("nan"),
                                     n_slides=int(len(df) // 2), n_skipped=int(df.attrs["skipped"])))
                 print(summary[-1], flush=True)
-    pd.DataFrame(summary).to_csv(GATE / "gate.csv", index=False)
+    new = pd.DataFrame(summary)
+    old = GATE / "gate.csv"
+    if old.exists():
+        prev = pd.read_csv(old)
+        new = pd.concat([prev[~prev["null"].isin(names)], new], ignore_index=True)
+    new.to_csv(old, index=False)
 
 
 def main() -> None:
     if sys.argv[1] == "run":
-        run()
+        run(sys.argv[2:])
     sel = select(pd.read_csv(GATE / "gate.csv").dropna(subset=["auroc"]))
     (GATE / "selected.json").write_text(json.dumps(sel, indent=1))
     print(json.dumps(sel, indent=1))
